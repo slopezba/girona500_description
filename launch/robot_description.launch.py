@@ -26,6 +26,9 @@ def launch_setup(context, *args, **kwargs):
     description = xacro.process_file(
         str(xacro_path), mappings=mappings
     ).toxml()
+    joint_states_topic = mappings.get(
+        'bravo_normalized_joint_states_topic', f'/{robot_namespace}/bravo/joint_states'
+    )
     return [Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
@@ -33,6 +36,7 @@ def launch_setup(context, *args, **kwargs):
         namespace=f'/{robot_namespace}',
         output='screen',
         parameters=[{'robot_description': ParameterValue(description, value_type=str)}],
+        remappings=[('/joint_states', joint_states_topic)],
     )]
 
 

@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="bravo_control_joint" params="name lower upper velocity initial_position">
+    <joint name="${name}">
+      <command_interface name="position">
+        <param name="min">${lower}</param>
+        <param name="max">${upper}</param>
+      </command_interface>
+      <command_interface name="velocity">
+        <param name="min">${-velocity}</param>
+        <param name="max">${velocity}</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">${initial_position}</param>
+      </state_interface>
+      <state_interface name="velocity">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="effort"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="bravo_system"
+    params="name prefix desired_topic joint_states_topic normalized_topic initial_positions">
+
+    <ros2_control name="${name}" type="system">
+      <hardware>
+        <plugin>bravo_hardware/BravoStonefishHardware</plugin>
+        <param name="desired_joint_states_topic">${desired_topic}</param>
+        <param name="joint_states_topic">${joint_states_topic}</param>
+        <param name="normalized_joint_states_topic">${normalized_topic}</param>
+        <param name="mimic_joints">${prefix}/finger_small_joint</param>
+        <param name="mimic_sources">${prefix}/finger_large_joint</param>
+        <param name="mimic_multipliers">-1.0</param>
+      </hardware>
+
+      <xacro:bravo_control_joint name="${prefix}/joint1" lower="-3.1" upper="3.1"
+        velocity="0.5" initial_position="${initial_positions[0]}"/>
+      <xacro:bravo_control_joint name="${prefix}/joint2" lower="${-pi/2}" upper="${pi/2}"
+        velocity="0.5" initial_position="${initial_positions[1]}"/>
+      <xacro:bravo_control_joint name="${prefix}/joint3" lower="${-pi/2}" upper="${pi/2}"
+        velocity="0.5" initial_position="${initial_positions[2]}"/>
+      <xacro:bravo_control_joint name="${prefix}/joint4" lower="-3.1" upper="3.1"
+        velocity="0.5" initial_position="${initial_positions[3]}"/>
+      <xacro:bravo_control_joint name="${prefix}/joint5" lower="${-pi}" upper="0"
+        velocity="0.5" initial_position="${initial_positions[4]}"/>
+      <xacro:bravo_control_joint name="${prefix}/joint6" lower="${-pi}" upper="${pi}"
+        velocity="0.5" initial_position="${initial_positions[5]}"/>
+      <xacro:bravo_control_joint name="${prefix}/finger_large_joint" lower="0" upper="1.0"
+        velocity="10" initial_position="${initial_positions[6]}"/>
+    </ros2_control>
+  </xacro:macro>
+
+</robot>

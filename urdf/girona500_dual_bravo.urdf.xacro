@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="$(arg robot_name)" family="underwater">
+  <xacro:arg name="robot_name" default="girona500"/>
+  <xacro:arg name="environment" default="sim"/>
+  <xacro:arg name="arms" default="dual"/>
+  <xacro:arg name="use_sim" default="true"/>
+  <xacro:arg name="bravo_desired_joint_states_topic" default="/girona500/bravo/desired_joint_states"/>
+  <xacro:arg name="bravo_joint_states_topic" default="/girona500/stonefish/bravo/joint_states"/>
+  <xacro:arg name="bravo_normalized_joint_states_topic" default="/girona500/bravo/joint_states"/>
+
+  <xacro:include filename="girona500_vehicle.urdf.xacro"/>
+  <xacro:include filename="bravo7_macro.urdf.xacro"/>
+  <xacro:include filename="bravo7.ros2_control.xacro"/>
+
+  <xacro:macro name="girona500_bravo_mount" params="robot_name arm *origin">
+    <xacro:property name="prefix" value="${robot_name}/${arm}"/>
+    <xacro:bravo7_arm prefix="${prefix}" parent="${robot_name}/base_link">
+      <xacro:insert_block name="origin"/>
+    </xacro:bravo7_arm>
+    <xacro:if value="$(arg use_sim)">
+      <!-- Match the folded servo positions in the Stonefish scenarios. -->
+      <xacro:bravo_system name="${robot_name}_${arm}" prefix="${prefix}"
+        desired_topic="$(arg bravo_desired_joint_states_topic)"
+        joint_states_topic="$(arg bravo_joint_states_topic)"
+        normalized_topic="$(arg bravo_normalized_joint_states_topic)"
+        initial_positions="${[3.0, -0.05, -1.51, 0.0, -3.1, 1.9, 0.0]}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:girona500_vehicle robot_name="$(arg robot_name)" environment="$(arg environment)"/>
+
+  <xacro:property name="arms" value="$(arg arms)"/>
+  <xacro:if value="${arms == 'dual'}">
+    <xacro:girona500_bravo_mount robot_name="$(arg robot_name)" arm="bravo_left">
+      <origin xyz="0.6 -0.1382 0.4" rpy="${pi} 0 -0.175"/>
+    </xacro:girona500_bravo_mount>
+    <xacro:girona500_bravo_mount robot_name="$(arg robot_name)" arm="bravo_right">
+      <origin xyz="0.6 0.1382 0.4" rpy="${pi} 0 0.175"/>
+    </xacro:girona500_bravo_mount>
+  </xacro:if>
+  <xacro:if value="${arms == 'single'}">
+    <xacro:girona500_bravo_mount robot_name="$(arg robot_name)" arm="bravo">
+      <origin xyz="0.6 0 0.4" rpy="${pi} 0 0"/>
+    </xacro:girona500_bravo_mount>
+  </xacro:if>
+</robot>

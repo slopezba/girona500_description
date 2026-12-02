@@ -1,5 +1,19 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="jaws_macro.urdf.xacro"/>
+
+    <xacro:macro name="bravo7_arm" params="prefix parent *origin">
+        <xacro:reach_bravo7 prefix="${prefix}" link6_lowlimit="${-pi}" link6_uplimit="${pi}"/>
+
+        <joint name="${prefix}/mount_joint" type="fixed">
+            <parent link="${parent}"/>
+            <child link="${prefix}/base_link"/>
+            <xacro:insert_block name="origin"/>
+        </joint>
+
+        <xacro:reach_bravo7_jaws prefix="${prefix}"/>
+    </xacro:macro>
+
     <xacro:macro name="reach_bravo7" params="prefix link6_lowlimit link6_uplimit">
 
         <link name="${prefix}/base_link">

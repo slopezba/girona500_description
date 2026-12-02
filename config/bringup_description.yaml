@@ -6,12 +6,30 @@ robot:
 
 description:
   package: girona500_description
-  xacro: urdf/girona500.urdf.xacro
-  arms: auv
+  xacro: urdf/girona500_dual_bravo.urdf.xacro
+  arms:
+    layout: dual
+    family: bravo
+    prefixes: [bravo_left/, bravo_right/]
+    manager_namespace: bravo/controller
+    topic_prefix: bravo
+    controllers:
+      - joint_state_broadcaster
+      - bravo_joint_state_broadcaster
+      - bravo_left_forward_velocity_controller
+      - bravo_left_forward_position_controller
+      - bravo_left_gripper_velocity_controller
+      - bravo_left_gripper_position_controller
+      - bravo_left_joint_trajectory_controller
+      - bravo_right_forward_velocity_controller
+      - bravo_right_forward_position_controller
+      - bravo_right_gripper_velocity_controller
+      - bravo_right_gripper_position_controller
+      - bravo_right_joint_trajectory_controller
 
 ros2_control:
   params_package: girona500_description
-  params: config/ros2_control_params.yaml
+  params: config/ros2_control_params_dual_bravo.yaml
 
 diagnostics:
   params_package: girona500_description

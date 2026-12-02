@@ -53,7 +53,7 @@
             </visual>
             <collision>
                 <geometry>
-                    <mesh filename="package://girona500_description/meshes/bravo/end_effectors/jaws/finger_small.obj"/>
+                    <mesh filename="package://girona500_description/meshes/bravo/end_effectors/jaws/finger_large.obj"/>
                 </geometry>
                 <origin rpy="0 ${-pi/2} 0" xyz="0 0 0"/>
             </collision>
@@ -64,6 +64,8 @@
             </inertial>
         </link>
 
+        <!-- The 0.12 m base offset and 0.03976 m pivot offsets give the Stonefish
+             pivot distance of 0.15976 m from link6. -->
         <joint name="${prefix}/jaws_base_joint" type="fixed">
             <origin rpy="0 0 ${pi/2}" xyz="0.0 0.0 0.12"/>
             <parent link="${prefix}/link6"/>
@@ -76,6 +78,7 @@
             <child link="${prefix}/finger_small_link"/>
             <axis xyz="0 1 0"/>
             <limit effort="10" lower="-1.0" upper="0.0" velocity="10"/>
+            <mimic joint="${prefix}/finger_large_joint" multiplier="-1"/>
         </joint>
 
         <joint name="${prefix}/finger_large_joint" type="revolute">
@@ -84,6 +87,14 @@
             <child link="${prefix}/finger_large_link"/>
             <axis xyz="0 1 0"/>
             <limit effort="10" lower="0" upper="1.0" velocity="10"/>
+        </joint>
+
+        <!-- Centerline at the tips with the fingers closed. -->
+        <link name="${prefix}/tool"/>
+        <joint name="${prefix}/tool_joint" type="fixed">
+            <origin xyz="0 0 0.14034" rpy="0 0 0"/>
+            <parent link="${prefix}/jaws_base_link"/>
+            <child link="${prefix}/tool"/>
         </joint>
 
     </xacro:macro>

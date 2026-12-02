@@ -58,3 +58,9 @@ localization:
   launch_package: sura_localization
   launch_file: cirtesu_auv_localization.launch.py
   publish_tf: true
+
+gcs:
+  rviz:
+    package: girona500_description
+    config: config/girona500.rviz
+  moveit: false

@@ -18,12 +18,12 @@
       <xacro:insert_block name="origin"/>
     </xacro:bravo7_arm>
     <xacro:if value="$(arg use_sim)">
-      <!-- Match the folded servo positions in the Stonefish scenarios. -->
+      <!-- Match the zero servo positions in the Stonefish scenarios. -->
       <xacro:bravo_system name="${robot_name}_${arm}" prefix="${prefix}"
         desired_topic="$(arg bravo_desired_joint_states_topic)"
         joint_states_topic="$(arg bravo_joint_states_topic)"
         normalized_topic="$(arg bravo_normalized_joint_states_topic)"
-        initial_positions="${[3.0, -0.05, -1.51, 0.0, -3.1, 1.9, 0.0]}"/>
+        initial_positions="${[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}"/>
     </xacro:if>
   </xacro:macro>
 

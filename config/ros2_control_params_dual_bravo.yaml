@@ -932,7 +932,7 @@
       - girona500/bravo_left/joint6
     # Bravo deploy pose. The bent shoulder and elbow put the tool ~0.67 m
     # ahead of the mount with its approach axis pointing forward.
-    tasks.left_arm_nominal.target: [0.0, 0.7853, -0.7853, 0.0, -1.57, 0.0]
+    tasks.left_arm_nominal.target: [0.433, 0.330, -0.348, 0.917, -1.455, -0.050]
     tasks.left_arm_nominal.gain: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2]
 
     tasks.right_arm_nominal.plugin: task_priority_kinematic_control/JointNominalTask
@@ -948,7 +948,7 @@
       - girona500/bravo_right/joint6
     # Bravo deploy pose. The bent shoulder and elbow put the tool ~0.67 m
     # ahead of the mount with its approach axis pointing forward.
-    tasks.right_arm_nominal.target: [0.0, 0.7853, -0.7853, 0.0, -1.57, 0.0]
+    tasks.right_arm_nominal.target: [-1.124, 0.520, -0.481, -0.842, -1.525, 1.602]
     tasks.right_arm_nominal.gain: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2]
 
     tasks.base_yaw.plugin: task_priority_kinematic_control/BaseYawTask

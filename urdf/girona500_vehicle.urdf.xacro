@@ -57,36 +57,38 @@
       <origin rpy="0 0 0" xyz="0.076 0.372 -0.301" />
     </joint>
 
-    <!-- Thrusters -->
+    <!-- Thrusters: order and poses match the Stonefish scene (SurgePort, SurgeStarboard,
+       HeaveBow, HeaveStern, Sway). X is the force direction for a positive command; the
+       scene uses inverted_setpoint, so it is the opposite of the Stonefish actuator X. -->
     <link name="${robot_name}/thruster_0" tf_type="thruster" />
     <joint name="${robot_name}/base_to_thruster_0" type="fixed">
       <parent link="${robot_name}/base_link" />
       <child link="${robot_name}/thruster_0" />
-      <origin rpy="0 0 3.1416" xyz="-0.355 0.261 0.020" />
+      <origin rpy="0 0 3.1416" xyz="-0.3297 -0.2587 -0.021" />
     </joint>
     <link name="${robot_name}/thruster_1" tf_type="thruster" />
     <joint name="${robot_name}/base_to_thruster_1" type="fixed">
       <parent link="${robot_name}/base_link" />
       <child link="${robot_name}/thruster_1" />
-      <origin rpy="0 0 3.1416" xyz="-0.355 -0.261 0.020" />
+      <origin rpy="0 0 3.1416" xyz="-0.3297 0.2587 -0.021" />
     </joint>
     <link name="${robot_name}/thruster_2" tf_type="thruster" />
     <joint name="${robot_name}/base_to_thruster_2" type="fixed">
       <parent link="${robot_name}/base_link" />
       <child link="${robot_name}/thruster_2" />
-      <origin rpy="0 1.5708 0" xyz="0.530 0 -0.310" />
+      <origin rpy="0 1.5708 0" xyz="0.5347 0 -0.3137" />
     </joint>
     <link name="${robot_name}/thruster_3" tf_type="thruster" />
     <joint name="${robot_name}/base_to_thruster_3" type="fixed">
       <parent link="${robot_name}/base_link" />
       <child link="${robot_name}/thruster_3" />
-      <origin rpy="0 1.5708 0" xyz="-0.585 0 -0.310" />
+      <origin rpy="0 1.5708 0" xyz="-0.5827 0 -0.3137" />
     </joint>
     <link name="${robot_name}/thruster_4" tf_type="thruster" />
     <joint name="${robot_name}/base_to_thruster_4" type="fixed">
       <parent link="${robot_name}/base_link" />
       <child link="${robot_name}/thruster_4" />
-      <origin rpy="0 0 -1.5708" xyz="0 0 0" />
+      <origin rpy="0 0 1.5708" xyz="-0.0627 0.0307 -0.021" />
     </joint>
 
     <!-- Cameras -->

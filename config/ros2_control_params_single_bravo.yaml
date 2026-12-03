@@ -500,7 +500,7 @@
     tasks.left_pose.use_offset: false
     tasks.left_pose.offset_timeout: 0.5
     tasks.left_pose.activation: [1, 1, 1, 1, 1, 1]
-    tasks.left_pose.gain: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    tasks.left_pose.gain: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
 
     tasks.joint_limits.plugin: task_priority_kinematic_control/JointLimitsTask
     tasks.joint_limits.enabled: true
@@ -527,7 +527,7 @@
       - girona500/bravo/joint4
       - girona500/bravo/joint5
       - girona500/bravo/joint6
-    tasks.left_joint_trajectory.gain: [2.0, 2.0, 2.0, 2.0, 2.0, 2.0]
+    tasks.left_joint_trajectory.gain: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
     tasks.left_joint_trajectory.goal_tolerance: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05]
     tasks.left_joint_trajectory.trajectory_timeout: 0.5
     tasks.left_joint_trajectory.hold_last_point: true
@@ -546,7 +546,7 @@
     # Bravo deploy pose. The bent shoulder and elbow put the tool ~0.67 m
     # ahead of the mount with its approach axis pointing forward.
     tasks.left_arm_nominal.target: [0.0, 0.7853, -0.7853, 0.0, -1.57, 0.0]
-    tasks.left_arm_nominal.gain: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    tasks.left_arm_nominal.gain: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2]
 
     tasks.base_yaw.plugin: task_priority_kinematic_control/BaseYawTask
     # Yaw is held by base_pose when enabled by teleop.

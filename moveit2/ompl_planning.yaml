@@ -1,0 +1,57 @@
+/**:
+  ros__parameters:
+    ompl:
+      planner_configs:
+        RRTConnectkConfigDefault:
+          type: geometric::RRTConnect
+          range: 0.0
+        RRTstarkConfigDefault:
+          type: geometric::RRTstar
+          range: 0.0
+          goal_bias: 0.05
+          delay_collision_checking: 1
+        PRMkConfigDefault:
+          type: geometric::PRM
+          max_nearest_neighbors: 10
+
+      bravo_left:
+        planner_configs:
+          - RRTConnectkConfigDefault
+          - RRTstarkConfigDefault
+          - PRMkConfigDefault
+
+      bravo_right:
+        planner_configs:
+          - RRTConnectkConfigDefault
+          - RRTstarkConfigDefault
+          - PRMkConfigDefault
+
+      bravo:
+        planner_configs:
+          - RRTConnectkConfigDefault
+          - RRTstarkConfigDefault
+          - PRMkConfigDefault
+
+      dual_bravo:
+        planner_configs:
+          - RRTConnectkConfigDefault
+          - RRTstarkConfigDefault
+          - PRMkConfigDefault
+
+      base_bravo_left:
+        planner_configs:
+          - RRTConnectkConfigDefault
+          - RRTstarkConfigDefault
+          - PRMkConfigDefault
+
+      base_bravo_right:
+        planner_configs:
+          - RRTConnectkConfigDefault
+          - RRTstarkConfigDefault
+          - PRMkConfigDefault
+
+      base_bravo:
+        planner_configs:
+          - RRTConnectkConfigDefault
+          - RRTstarkConfigDefault
+          - PRMkConfigDefault

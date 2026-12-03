@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="bravo_groups" params="robot arm floating_base">
+    <xacro:property name="prefix" value="${robot}/${arm}"/>
+    <group name="${arm}">
+      <chain base_link="${prefix}/base_link" tip_link="${prefix}/tool"/>
+    </group>
+
+    <xacro:if value="${floating_base}">
+      <group name="base_${arm}">
+        <joint name="world_joint"/>
+        <group name="${arm}"/>
+      </group>
+    </xacro:if>
+
+    <group name="${arm}_gripper">
+      <joint name="${prefix}/finger_large_joint"/>
+      <joint name="${prefix}/finger_small_joint"/>
+    </group>
+    <end_effector name="${arm}_jaws" parent_link="${prefix}/tool"
+                  group="${arm}_gripper" parent_group="${arm}"/>
+    <passive_joint name="${prefix}/push_rod"/>
+
+    <group_state name="home" group="${arm}">
+      <joint name="${prefix}/joint1" value="0"/>
+      <joint name="${prefix}/joint2" value="0.7853"/>
+      <joint name="${prefix}/joint3" value="-0.7853"/>
+      <joint name="${prefix}/joint4" value="0"/>
+      <joint name="${prefix}/joint5" value="-1.57"/>
+      <joint name="${prefix}/joint6" value="0"/>
+    </group_state>
+
+    <!-- Disable parent/child pairs with collision geometry and the closed-jaw contact. -->
+    <disable_collisions link1="${robot}/base_link" link2="${prefix}/base_link" reason="Adjacent"/>
+    <!-- The hull intersects the mount shoulder at both the zero and deploy poses.
+         The left and center placements also put the link2 pivot in the hull mesh. -->
+    <disable_collisions link1="${robot}/base_link" link2="${prefix}/link1" reason="Default"/>
+    <xacro:unless value="${arm == 'bravo_right'}">
+      <disable_collisions link1="${robot}/base_link" link2="${prefix}/link2" reason="Default"/>
+    </xacro:unless>
+    <disable_collisions link1="${prefix}/base_link" link2="${prefix}/link1" reason="Adjacent"/>
+    <disable_collisions link1="${prefix}/link1" link2="${prefix}/link2" reason="Adjacent"/>
+    <disable_collisions link1="${prefix}/link2" link2="${prefix}/link3" reason="Adjacent"/>
+    <disable_collisions link1="${prefix}/link3" link2="${prefix}/link4" reason="Adjacent"/>
+    <disable_collisions link1="${prefix}/link4" link2="${prefix}/link5" reason="Adjacent"/>
+    <disable_collisions link1="${prefix}/link5" link2="${prefix}/link6" reason="Adjacent"/>
+    <disable_collisions link1="${prefix}/link6" link2="${prefix}/jaws_base_link" reason="Adjacent"/>
+    <disable_collisions link1="${prefix}/jaws_base_link" link2="${prefix}/finger_large_link" reason="Adjacent"/>
+    <disable_collisions link1="${prefix}/jaws_base_link" link2="${prefix}/finger_small_link" reason="Adjacent"/>
+    <disable_collisions link1="${prefix}/finger_large_link" link2="${prefix}/finger_small_link" reason="Default"/>
+  </xacro:macro>
+</robot>

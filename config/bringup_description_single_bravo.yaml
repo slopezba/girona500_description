@@ -21,6 +21,7 @@ description:
       - bravo_gripper_velocity_controller
       - bravo_gripper_position_controller
       - bravo_joint_trajectory_controller
+      - task_priority_controller
 
 ros2_control:
   params_package: girona500_description
@@ -57,5 +58,10 @@ localization:
 gcs:
   rviz:
     package: girona500_description
-    config: config/girona500.rviz
-  moveit: false
+    config: config/girona500_single.rviz
+  moveit: true
+  srdf: moveit2/girona500_uji_bravo.srdf.xacro
+  moveit_package: girona500_description
+  moveit_dir: moveit2
+  joint_limits: joint_limits.yaml
+  joint_limits_real: joint_limits_real.yaml

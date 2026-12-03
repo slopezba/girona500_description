@@ -1,0 +1,98 @@
+# Shared by the dual- and single-arm profiles.
+# Position bounds come from the URDF. Acceleration limits are planning defaults.
+/**:
+  ros__parameters:
+    robot_description_planning:
+      default_velocity_scaling_factor: 0.1
+      default_acceleration_scaling_factor: 0.1
+      joint_limits:
+        girona500/bravo_left/joint1:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_left/joint2:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_left/joint3:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_left/joint4:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_left/joint5:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_left/joint6:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_right/joint1:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_right/joint2:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_right/joint3:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_right/joint4:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_right/joint5:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo_right/joint6:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo/joint1:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo/joint2:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo/joint3:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo/joint4:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo/joint5:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0
+        girona500/bravo/joint6:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 2.0

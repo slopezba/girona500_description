@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="robot_name" default="girona500"/>
+  <xacro:arg name="floating_base" default="false"/>
+  <xacro:arg name="world_frame" default="world_ned"/>
+  <xacro:property name="robot" value="$(arg robot_name)"/>
+  <xacro:attribute name="name" value="${robot}"/>
+  <xacro:include filename="bravo_groups.srdf.xacro"/>
+
+  <xacro:if value="$(arg floating_base)">
+    <virtual_joint name="world_joint" type="floating" parent_frame="$(arg world_frame)" child_link="${robot}/base_link"/>
+  </xacro:if>
+  <xacro:bravo_groups robot="${robot}" arm="bravo" floating_base="$(arg floating_base)"/>
+</robot>

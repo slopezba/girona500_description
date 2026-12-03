@@ -243,6 +243,8 @@
       type: forward_command_controller/ForwardCommandController
     bravo_right_joint_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
+    task_priority_controller:
+      type: task_priority_kinematic_control/TaskPriorityController
 
 /girona500/bravo/controller/bravo_joint_state_broadcaster:
   ros__parameters:
@@ -375,3 +377,638 @@
       girona500/bravo_right/joint4: {trajectory: 0.05, goal: 0.05}
       girona500/bravo_right/joint5: {trajectory: 0.05, goal: 0.05}
       girona500/bravo_right/joint6: {trajectory: 0.05, goal: 0.05}
+
+/girona500/bravo/controller/task_priority_controller:
+  ros__parameters:
+    # Posture settling tolerances, shared by offline validation and application.
+    posture.position_tolerance: 0.02  # 2 cm, Euclidean base position error
+    posture.orientation_tolerance: 0.07  # radians, about 4 degrees
+    posture.joint_tolerance: 0.07  # radians, maximum error across all joints
+    # Initial posture check only: allowed drift of higher-priority equality tasks per row
+    # (metres / radians). The posture search still keeps them exact.
+    posture.equality_tolerance: 0.02
+    # Worst safety cost over the complete Cartesian trajectory from the candidate posture.
+    posture.movement_weight: 0.05
+    posture.tilt_weight: 1.0
+    posture.joint_weight: 1.0
+    posture.stabilize_weight: 1.0
+    posture.self_collision_weight: 1.0
+    posture.clearance_weight: 1.0  # external obstacles only
+    posture.activation_penalty: 100.0  # inactive proximity cost is at most 1
+    posture.collision_buffer: 0.06  # obstacle preventive distance [m]
+    posture.obstacle_activation_distance: 0.02  # strong obstacle penalty below this distance [m]
+    # Whole-body nominal trajectory (robot_nominal): SQP over all knots, then layered
+    # sampling + dynamic programming as fallback; always validated with STPIK.
+    posture.nominal.equality_tolerance: 0.02  # per equality row: metres / radians; set-based limits unchanged
+    posture.nominal.budget: 30.0  # wall-time budget [s]
+    posture.nominal.knot_dt: 0.25  # knot spacing [s] (capped by max_knots)
+    posture.nominal.max_knots: 60.0
+    posture.nominal.velocity_fraction: 0.8  # share of velocity_limits usable by the nominal
+    posture.nominal.smooth_weight: 1.0
+    posture.nominal.soft_task_weight: 50.0  # tasks between the tool task and robot_nominal
+    posture.nominal.phase_weight: 10000.0  # facing phase limit and orientation penalties
+    posture.nominal.global_fallback: true
+    stpik.dt: 0.1  # integration step of the offline check [s]
+    stpik.stall_window: 2.0
+    stpik.min_position_progress: 0.00001
+    stpik.min_orientation_progress: 0.001
+    stpik.snapshot_joint_tolerance: 0.05235987755982989  # 3 degrees per joint
+    stpik.snapshot_position_tolerance: 0.05  # 5 cm base displacement
+    stpik.snapshot_orientation_tolerance: 0.08726646259971647  # 5 degrees base rotation
+    backend_plugin: task_priority_kinematic_control/KDLKinematicsBackend
+    robot_description: ""
+    robot_description_source_node: /girona500/robot_state_publisher
+    robot_description_wait_timeout_sec: 5.0
+    world_frame: world_ned
+    base_frame: girona500/base_link
+    left_tip_frame: girona500/bravo_left/tool
+    right_tip_frame: girona500/bravo_right/tool
+    left_arm_joints:
+      - girona500/bravo_left/joint1
+      - girona500/bravo_left/joint2
+      - girona500/bravo_left/joint3
+      - girona500/bravo_left/joint4
+      - girona500/bravo_left/joint5
+      - girona500/bravo_left/joint6
+    right_arm_joints:
+      - girona500/bravo_right/joint1
+      - girona500/bravo_right/joint2
+      - girona500/bravo_right/joint3
+      - girona500/bravo_right/joint4
+      - girona500/bravo_right/joint5
+      - girona500/bravo_right/joint6
+    active_base_dofs: [0, 1, 2, 3, 4, 5]
+    solver_method: dls
+    dls_lambda: 0.05
+    dof_weights: [8.0, 8.0, 8.0, 20.0, 20.0, 8.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    velocity_limits: [0.2, 0.2, 0.2, 0.3, 0.3, 0.3, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    navigator_topic: /girona500/navigator/navigation
+    base_command_mode: topic
+    base_command_topic: /girona500/controller/body_velocity/setpoint
+    cartesian_execution.base_task: base_pose_trajectory
+    cartesian_execution.left_joint_task: left_joint_trajectory
+    cartesian_execution.right_joint_task: right_joint_trajectory
+    cartesian_execution.left_hold_task: left_arm_nominal
+    cartesian_execution.right_hold_task: right_arm_nominal
+    cartesian_execution.safety_tasks: [joint_limits, self_collision_avoidance, stabilize_limits]
+    navigator_timeout: 0.5
+    body_velocity_controller_name: body_velocity
+
+    task_ids:
+      - joint_limits
+      - self_collision_avoidance
+      - stabilize_limits
+      - stabilize
+      - right_pose
+      - left_pose
+      - base_pose
+      - base_pose_trajectory
+      - left_joint_trajectory
+      - right_joint_trajectory
+      - bimanual_joint_trajectory
+      - left_arm_nominal
+      - right_arm_nominal
+      - EndEffectors_Relative_pose
+      - EndEffectors_Facing
+      - ee_plan_relative_pose
+      - base_yaw
+      - left_pose_limits
+      - right_pose_limits
+      - right_ee_position
+      - left_ee_position
+      - right_position_norm
+      - left_position_norm
+      - right_orientation_norm
+      - left_orientation_norm
+      - right_manipulability
+      - left_manipulability
+      - robot_nominal
+
+    tasks.self_collision_avoidance.plugin: task_priority_kinematic_control/SelfCollisionAvoidanceTask
+    tasks.self_collision_avoidance.enabled: true
+    tasks.self_collision_avoidance.priority: 1.0
+    tasks.self_collision_avoidance.group: safety
+    tasks.self_collision_avoidance.safe_distance: 0.02
+    tasks.self_collision_avoidance.activation_distance: 0.03
+    tasks.self_collision_avoidance.release_distance: 0.045
+    tasks.self_collision_avoidance.eps: 0.0001
+    tasks.self_collision_avoidance.gain_scalar: 1.0
+    tasks.self_collision_avoidance.max_repulsive_velocity: 0.08
+    tasks.self_collision_avoidance.parallel_epsilon: 1.0e-8
+    tasks.self_collision_avoidance.segment_length_epsilon: 1.0e-9
+    tasks.self_collision_avoidance.degenerate_axis_distance: 1.0e-6
+    tasks.self_collision_avoidance.publish_capsules: true
+    tasks.self_collision_avoidance.capsule_publish_rate: 2.0
+    # Approximate capsule coverage of the upper arm and wrist through the tool.
+    tasks.self_collision_avoidance.capsule_names:
+      - bravo_right_proximal
+      - bravo_right_distal
+      - bravo_left_proximal
+      - bravo_left_distal
+    tasks.self_collision_avoidance.capsules.bravo_right_proximal.start_frame: girona500/bravo_right/link2
+    tasks.self_collision_avoidance.capsules.bravo_right_proximal.end_frame: girona500/bravo_right/link3
+    tasks.self_collision_avoidance.capsules.bravo_right_proximal.radius: 0.05
+    tasks.self_collision_avoidance.capsules.bravo_right_distal.start_frame: girona500/bravo_right/link4
+    tasks.self_collision_avoidance.capsules.bravo_right_distal.end_frame: girona500/bravo_right/tool
+    tasks.self_collision_avoidance.capsules.bravo_right_distal.radius: 0.045
+    tasks.self_collision_avoidance.capsules.bravo_left_proximal.start_frame: girona500/bravo_left/link2
+    tasks.self_collision_avoidance.capsules.bravo_left_proximal.end_frame: girona500/bravo_left/link3
+    tasks.self_collision_avoidance.capsules.bravo_left_proximal.radius: 0.05
+    tasks.self_collision_avoidance.capsules.bravo_left_distal.start_frame: girona500/bravo_left/link4
+    tasks.self_collision_avoidance.capsules.bravo_left_distal.end_frame: girona500/bravo_left/tool
+    tasks.self_collision_avoidance.capsules.bravo_left_distal.radius: 0.045
+    tasks.self_collision_avoidance.ignored_collision_pairs:
+      - "bravo_right_proximal,bravo_right_distal"
+      - "bravo_left_proximal,bravo_left_distal"
+
+    # In base_link, the mounts sit at x=0.60, z=0.40, y=+/-0.1382 m (y=0 for one arm).
+    # The central hull nose reaches x~0.705 m in the visual mesh. Put the front guard
+    # at x=0.71 m (mount x + 0.11 m) over the center of the hull in Y/Z. Only check
+    # the distal capsules so the proximal links can pass through the mount region.
+    tasks.self_collision_avoidance.plane_names: [body_guard, z_guard]
+    tasks.self_collision_avoidance.planes.body_guard.reference_frame: girona500/base_link
+    tasks.self_collision_avoidance.planes.body_guard.normal_axis: x
+    tasks.self_collision_avoidance.planes.body_guard.position: 0.71
+    tasks.self_collision_avoidance.planes.body_guard.allowed_side: positive
+    tasks.self_collision_avoidance.planes.body_guard.bounds_min: [-0.22, -0.35]
+    tasks.self_collision_avoidance.planes.body_guard.bounds_max: [0.22, 0.56]
+    tasks.self_collision_avoidance.planes.body_guard.checked_capsules:
+      - bravo_right_distal
+      - bravo_left_distal
+
+    # In base_link, +Z points down. Put the underside guard at z=0.56 m
+    # (mount z + 0.16 m), just below the lower hull mesh. Bound it in X/Y
+    # under the center hull and stop at x=0.58 m to leave the mounts clear.
+    tasks.self_collision_avoidance.planes.z_guard.reference_frame: girona500/base_link
+    tasks.self_collision_avoidance.planes.z_guard.normal_axis: z
+    tasks.self_collision_avoidance.planes.z_guard.position: 0.56
+    tasks.self_collision_avoidance.planes.z_guard.allowed_side: positive
+    tasks.self_collision_avoidance.planes.z_guard.bounds_min: [-0.83, -0.22]
+    tasks.self_collision_avoidance.planes.z_guard.bounds_max: [0.58, 0.22]
+    tasks.self_collision_avoidance.planes.z_guard.checked_capsules:
+      - bravo_right_proximal
+      - bravo_right_distal
+      - bravo_left_proximal
+      - bravo_left_distal
+
+    # Bounds on Euler [roll, pitch], in radians. Initially +/-20 degrees.
+    tasks.stabilize_limits.plugin: task_priority_kinematic_control/StabilizeLimitsTask
+    tasks.stabilize_limits.enabled: true
+    tasks.stabilize_limits.debug: true
+    tasks.stabilize_limits.publish_marker_rate: 2.0  # Hz, in debug mode only
+    tasks.stabilize_limits.priority: 2.0
+    tasks.stabilize_limits.group: base
+    tasks.stabilize_limits.lower_limits: [-0.34906585, -0.34906585]
+    tasks.stabilize_limits.upper_limits: [0.34906585, 0.34906585]
+    # Activate 4 degrees before a limit; release 8 degrees inside it.
+    tasks.stabilize_limits.alpha: 0.06981317
+    tasks.stabilize_limits.delta: 0.13962634
+    tasks.stabilize_limits.eps: 0.00436332
+    tasks.stabilize_limits.gain_scalar: 2.0
+    tasks.stabilize_limits.max_repulsive_velocity: 0.3  # rad/s
+
+    # Axis order: x, y, z, rotation X, rotation Y, rotation Z (world frame).
+    tasks.stabilize.plugin: task_priority_kinematic_control/FramePoseTask
+    tasks.stabilize.enabled: true
+    tasks.stabilize.roll_pitch_control: true
+    tasks.stabilize.allow_roll_pitch: false
+    tasks.stabilize.feedforward_timeout: 0.5
+    tasks.stabilize.priority: 3.0
+    tasks.stabilize.group: base
+    tasks.stabilize.frame_id: girona500/base_link
+    tasks.stabilize.activation: [0, 0, 0, 1, 1, 0]
+    tasks.stabilize.gain: [1.0, 1.0, 1.0, 0.7, 0.7, 0.7]
+
+    tasks.base_pose.plugin: task_priority_kinematic_control/FramePoseTask
+    tasks.base_pose.enabled: true
+    tasks.base_pose.priority: 6.0
+    tasks.base_pose.group: base
+    tasks.base_pose.frame_id: girona500/base_link
+    tasks.base_pose.activation: [1, 1, 1, 0, 0, 1]
+    tasks.base_pose.gain: [1.0, 1.0, 1.0, 0.7, 0.7, 0.7]
+
+    # Reserved and enabled atomically by the Cartesian execution coordinator.
+    tasks.base_pose_trajectory.plugin: task_priority_kinematic_control/BasePoseTrajectoryTask
+    tasks.base_pose_trajectory.enabled: false
+    tasks.base_pose_trajectory.priority: 6.0
+    tasks.base_pose_trajectory.group: base
+    tasks.base_pose_trajectory.gain: [1.0, 1.0, 1.0, 0.7, 0.7, 0.7]
+
+    tasks.left_pose.plugin: task_priority_kinematic_control/FramePoseTask
+    tasks.left_pose.enabled: true
+    tasks.left_pose.priority: 5.0
+    tasks.left_pose.group: left
+    tasks.left_pose.frame_id: girona500/bravo_left/tool
+    tasks.left_pose.use_offset: false
+    tasks.left_pose.offset_timeout: 0.5
+    tasks.left_pose.activation: [1, 1, 1, 1, 1, 1]
+    tasks.left_pose.gain: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+
+    tasks.right_pose.plugin: task_priority_kinematic_control/FramePoseTask
+    tasks.right_pose.enabled: true
+    tasks.right_pose.priority: 4.0
+    tasks.right_pose.group: right
+    tasks.right_pose.frame_id: girona500/bravo_right/tool
+    tasks.right_pose.use_offset: false
+    tasks.right_pose.offset_timeout: 0.5
+    tasks.right_pose.gain: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+
+    tasks.EndEffectors_Relative_pose.plugin: task_priority_kinematic_control/EndEffectorsRelativePoseTask
+    tasks.EndEffectors_Relative_pose.enabled: false
+    tasks.EndEffectors_Relative_pose.priority: 12.0
+    tasks.EndEffectors_Relative_pose.group: bimanual
+    tasks.EndEffectors_Relative_pose.reference_frame: girona500/bravo_left/jaws_base_link
+    tasks.EndEffectors_Relative_pose.controlled_frame: girona500/bravo_right/jaws_base_link
+    tasks.EndEffectors_Relative_pose.gain: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4]
+    tasks.EndEffectors_Relative_pose.activation: [1, 1, 1, 1, 1, 1]
+
+    # Both EE face each other. Target topic: task_priority/tasks/EndEffectors_Facing/facing_target
+    # (task_priority_kinematic_control/msg/FacingTarget). Rows: [left pointing(2), right pointing(2), roll, distance].
+    # roll_angle / distance are optional defaults; if omitted, the current values are kept.
+    tasks.EndEffectors_Facing.plugin: task_priority_kinematic_control/EndEffectorsFacingTask
+    tasks.EndEffectors_Facing.enabled: false
+    tasks.EndEffectors_Facing.priority: 23.0
+    tasks.EndEffectors_Facing.group: bimanual
+    tasks.EndEffectors_Facing.left_frame: girona500/bravo_left/tool
+    tasks.EndEffectors_Facing.right_frame: girona500/bravo_right/tool
+    # The fixed jaws_base_link -> tool joint translates along local +Z without rotation.
+    tasks.EndEffectors_Facing.left_pointing_axis: [0.0, 0.0, 1.0]
+    tasks.EndEffectors_Facing.right_pointing_axis: [0.0, 0.0, 1.0]
+    tasks.EndEffectors_Facing.min_distance: 0.02
+    tasks.EndEffectors_Facing.gain: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2]
+    tasks.EndEffectors_Facing.activation: [1, 1, 1, 1, 1, 1]
+
+    tasks.ee_plan_relative_pose.plugin: task_priority_kinematic_control/EndEffectorPlanRelativePoseTask
+    tasks.ee_plan_relative_pose.enabled: false
+    tasks.ee_plan_relative_pose.priority: 13.0
+    tasks.ee_plan_relative_pose.group: bimanual
+    tasks.ee_plan_relative_pose.reference_frame: girona500/bravo_left/jaws_base_link
+    tasks.ee_plan_relative_pose.controlled_frame: girona500/bravo_right/jaws_base_link
+    tasks.ee_plan_relative_pose.gain: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4]
+    tasks.ee_plan_relative_pose.activation: [1, 1, 1, 1, 1, 1]
+    tasks.ee_plan_relative_pose.joint_names:
+      - girona500/bravo_left/joint1
+      - girona500/bravo_left/joint2
+      - girona500/bravo_left/joint3
+      - girona500/bravo_left/joint4
+      - girona500/bravo_left/joint5
+      - girona500/bravo_left/joint6
+      - girona500/bravo_right/joint1
+      - girona500/bravo_right/joint2
+      - girona500/bravo_right/joint3
+      - girona500/bravo_right/joint4
+      - girona500/bravo_right/joint5
+      - girona500/bravo_right/joint6
+    tasks.ee_plan_relative_pose.lower_limits: [-3.08, -1.55, -1.55, -3.08, -3.12, -3.12, -3.08, -1.55, -1.55, -3.08, -3.12, -3.12]
+    tasks.ee_plan_relative_pose.upper_limits: [3.08, 1.55, 1.55, 3.08, -0.02, 3.12, 3.08, 1.55, 1.55, 3.08, -0.02, 3.12]
+    tasks.ee_plan_relative_pose.planning_timeout: 12.0
+    tasks.ee_plan_relative_pose.move_gain: 0.8
+    tasks.ee_plan_relative_pose.move_goal_tolerance: 0.15
+    tasks.ee_plan_relative_pose.blend_duration: 2.0
+    tasks.ee_plan_relative_pose.max_joint_velocity: 0.5
+    tasks.ee_plan_relative_pose.weights.sigma: 1.0
+    tasks.ee_plan_relative_pose.weights.collision: 2.0
+    tasks.ee_plan_relative_pose.weights.limits: 1.0
+    tasks.ee_plan_relative_pose.weights.room: 1.0
+    tasks.ee_plan_relative_pose.weights.smoothness: 0.8
+    tasks.ee_plan_relative_pose.weights.current_distance: 2.5
+    tasks.ee_plan_relative_pose.weights.curvature: 0.5
+    tasks.ee_plan_relative_pose.weights.boundary: 0.15
+    tasks.ee_plan_relative_pose.weights.support: 0.15
+    tasks.ee_plan_relative_pose.weights.relative_error: 5.0
+    tasks.ee_plan_relative_pose.relative_pose_tolerance: 0.03
+    tasks.ee_plan_relative_pose.min_sigma: 0.02
+    tasks.ee_plan_relative_pose.min_joint_margin: 0.0
+    tasks.ee_plan_relative_pose.min_collision_margin: 0.0
+    tasks.ee_plan_relative_pose.nullspace_probe_radius: 0.12
+    tasks.ee_plan_relative_pose.nullspace_probe_steps: 5.0
+    tasks.ee_plan_relative_pose.reprojection_iterations: 20.0
+    tasks.ee_plan_relative_pose.global_search.enabled: true
+    tasks.ee_plan_relative_pose.global_search.random_starts: 64.0
+    tasks.ee_plan_relative_pose.global_search.local_perturbation_starts: 12.0
+    tasks.ee_plan_relative_pose.global_search.seed: 7.0
+    tasks.ee_plan_relative_pose.global_search.projection_iterations: 20.0
+    tasks.ee_plan_relative_pose.global_search.deduplicate_radius: 0.004
+    tasks.ee_plan_relative_pose.global_search.connect_radius: 1.25
+    tasks.ee_plan_relative_pose.global_search.max_edge_projection_distance: 0.08
+    tasks.ee_plan_relative_pose.global_search.max_edge_neighbors: 2.0
+    tasks.ee_plan_relative_pose.global_search.path_check_steps: 2.0
+    tasks.ee_plan_relative_pose.global_search.max_components_to_plan: 2.0
+    tasks.ee_plan_relative_pose.global_search.polar_angular_samples: 8.0
+    tasks.ee_plan_relative_pose.global_search.polar_radial_step: 0.06
+    tasks.ee_plan_relative_pose.global_search.polar_max_radius: 0.36
+    tasks.ee_plan_relative_pose.global_search.max_charts_per_component: 3.0
+    tasks.ee_plan_relative_pose.global_search.max_projector_change: 0.35
+    tasks.ee_plan_relative_pose.global_search.atlas_max_charts_per_seed: 3.0
+    tasks.ee_plan_relative_pose.global_search.atlas_max_total_charts: 80.0
+    tasks.ee_plan_relative_pose.global_search.atlas_step: 0.08
+    tasks.ee_plan_relative_pose.global_search.atlas_neighbor_radius: 0.12
+    tasks.ee_plan_relative_pose.global_search.projection_trace.enabled: false
+    tasks.ee_plan_relative_pose.global_search.projection_trace.seed_index: 0.0
+    tasks.ee_plan_relative_pose.global_search.debug_dump_path: /tmp/end_effector_plan_relative_pose_manifold_debug.txt
+    tasks.ee_plan_relative_pose.preferred_joint_margin: 0.08
+    tasks.ee_plan_relative_pose.debug: false
+    tasks.ee_plan_relative_pose.fallback_to_servo_on_plan_failure: false
+    tasks.ee_plan_relative_pose.external_planner.enabled: true
+    tasks.ee_plan_relative_pose.external_planner.action_name: /girona500/manipulation/plan_bimanual_joint_trajectory
+    tasks.ee_plan_relative_pose.external_planner.wait_timeout: 1.0
+    tasks.ee_plan_relative_pose.external_planner.result_timeout: 4.0
+
+    tasks.joint_limits.plugin: task_priority_kinematic_control/JointLimitsTask
+    tasks.joint_limits.enabled: true
+    tasks.joint_limits.publish_limits_marker: true
+    tasks.joint_limits.limits_marker_publish_rate: 1.0
+    tasks.joint_limits.priority: 0.0
+    tasks.joint_limits.group: bimanual
+    tasks.joint_limits.alpha: 0.1
+    tasks.joint_limits.delta: 0.15
+    tasks.joint_limits.eps: 0.0001
+    tasks.joint_limits.gain_scalar: 1.0
+    # About 0.02 rad inside the URDF bounds, in joint1..6 order for left, then right.
+    tasks.joint_limits.lower_limits: [-3.08, -1.55, -1.55, -3.08, -3.12, -3.12, -3.08, -1.55, -1.55, -3.08, -3.12, -3.12]
+    tasks.joint_limits.upper_limits: [3.08, 1.55, 1.55, 3.08, -0.02, 3.12, 3.08, 1.55, 1.55, 3.08, -0.02, 3.12]
+
+    tasks.left_joint_trajectory.plugin: task_priority_kinematic_control/JointTrajectoryTask
+    tasks.left_joint_trajectory.enabled: false
+    tasks.left_joint_trajectory.priority: 7.0
+    tasks.left_joint_trajectory.group: left
+    tasks.left_joint_trajectory.joint_names:
+      - girona500/bravo_left/joint1
+      - girona500/bravo_left/joint2
+      - girona500/bravo_left/joint3
+      - girona500/bravo_left/joint4
+      - girona500/bravo_left/joint5
+      - girona500/bravo_left/joint6
+    tasks.left_joint_trajectory.gain: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    tasks.left_joint_trajectory.goal_tolerance: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05]
+    tasks.left_joint_trajectory.trajectory_timeout: 0.5
+    tasks.left_joint_trajectory.hold_last_point: true
+
+    tasks.right_joint_trajectory.plugin: task_priority_kinematic_control/JointTrajectoryTask
+    tasks.right_joint_trajectory.enabled: false
+    tasks.right_joint_trajectory.priority: 8.0
+    tasks.right_joint_trajectory.group: right
+    tasks.right_joint_trajectory.joint_names:
+      - girona500/bravo_right/joint1
+      - girona500/bravo_right/joint2
+      - girona500/bravo_right/joint3
+      - girona500/bravo_right/joint4
+      - girona500/bravo_right/joint5
+      - girona500/bravo_right/joint6
+    tasks.right_joint_trajectory.gain: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    tasks.right_joint_trajectory.goal_tolerance: [0.08, 0.08, 0.08, 0.08, 0.08, 0.08]
+    tasks.right_joint_trajectory.trajectory_timeout: 2.0
+    tasks.right_joint_trajectory.hold_last_point: true
+
+    # The operator enables this task and disables competing trajectory tasks.
+    # A single action goal gives all joints the same execution timeline.
+    tasks.bimanual_joint_trajectory.plugin: task_priority_kinematic_control/JointTrajectoryTask
+    tasks.bimanual_joint_trajectory.enabled: false
+    tasks.bimanual_joint_trajectory.priority: 9.0
+    tasks.bimanual_joint_trajectory.group: bimanual
+    tasks.bimanual_joint_trajectory.interpolation_method: quintic
+    tasks.bimanual_joint_trajectory.joint_names:
+      - girona500/bravo_left/joint1
+      - girona500/bravo_left/joint2
+      - girona500/bravo_left/joint3
+      - girona500/bravo_left/joint4
+      - girona500/bravo_left/joint5
+      - girona500/bravo_left/joint6
+      - girona500/bravo_right/joint1
+      - girona500/bravo_right/joint2
+      - girona500/bravo_right/joint3
+      - girona500/bravo_right/joint4
+      - girona500/bravo_right/joint5
+      - girona500/bravo_right/joint6
+    tasks.bimanual_joint_trajectory.gain: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    tasks.bimanual_joint_trajectory.goal_tolerance: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05]
+    tasks.bimanual_joint_trajectory.trajectory_timeout: 0.5
+    tasks.bimanual_joint_trajectory.hold_last_point: true
+
+    tasks.left_arm_nominal.plugin: task_priority_kinematic_control/JointNominalTask
+    tasks.left_arm_nominal.enabled: false
+    tasks.left_arm_nominal.priority: 10.0
+    tasks.left_arm_nominal.group: left
+    tasks.left_arm_nominal.joint_names:
+      - girona500/bravo_left/joint1
+      - girona500/bravo_left/joint2
+      - girona500/bravo_left/joint3
+      - girona500/bravo_left/joint4
+      - girona500/bravo_left/joint5
+      - girona500/bravo_left/joint6
+    # Bravo deploy pose. The bent shoulder and elbow put the tool ~0.67 m
+    # ahead of the mount with its approach axis pointing forward.
+    tasks.left_arm_nominal.target: [0.0, 0.7853, -0.7853, 0.0, -1.57, 0.0]
+    tasks.left_arm_nominal.gain: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2]
+
+    tasks.right_arm_nominal.plugin: task_priority_kinematic_control/JointNominalTask
+    tasks.right_arm_nominal.enabled: false
+    tasks.right_arm_nominal.priority: 11.0
+    tasks.right_arm_nominal.group: right
+    tasks.right_arm_nominal.joint_names:
+      - girona500/bravo_right/joint1
+      - girona500/bravo_right/joint2
+      - girona500/bravo_right/joint3
+      - girona500/bravo_right/joint4
+      - girona500/bravo_right/joint5
+      - girona500/bravo_right/joint6
+    # Bravo deploy pose. The bent shoulder and elbow put the tool ~0.67 m
+    # ahead of the mount with its approach axis pointing forward.
+    tasks.right_arm_nominal.target: [0.0, 0.7853, -0.7853, 0.0, -1.57, 0.0]
+    tasks.right_arm_nominal.gain: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2]
+
+    tasks.base_yaw.plugin: task_priority_kinematic_control/BaseYawTask
+    # Yaw is held by base_pose when enabled by teleop.
+    tasks.base_yaw.enabled: false
+    tasks.base_yaw.priority: 14.0
+    tasks.base_yaw.group: base
+    tasks.base_yaw.target_yaw: 0.0
+    tasks.base_yaw.gain_scalar: 0.5
+
+    # Set-based pose task: keeps the frame inside a +/- threshold box around a
+    # target pose (axes of the target frame). An axis only takes DoFs when it
+    # reaches threshold - activation_margin and is released (hysteresis) at
+    # threshold - release_margin. Target: task_priority/tasks/<left|right>_pose_limits/target
+    # (PoseStamped in the world frame); without a target it holds the current pose.
+    tasks.left_pose_limits.plugin: task_priority_kinematic_control/FramePoseLimitsTask
+    tasks.left_pose_limits.enabled: false
+    tasks.left_pose_limits.priority: 15.0
+    tasks.left_pose_limits.group: left
+    # Debug markers (topic .../task_priority_controller/<left|right>_pose_limits/limits_markers,
+    # frame world_ned): box = allowed position, rings = allowed rx/ry/rz.
+    # debug can be toggled at runtime (rqt_reconfigure); the rate needs a reload.
+    tasks.left_pose_limits.debug: true
+    tasks.left_pose_limits.publish_marker_rate: 2.0  # Hz
+    tasks.left_pose_limits.frame_id: girona500/bravo_left/tool
+    # Controlled axes in target-frame order [x, y, z, rx, ry, rz].
+    tasks.left_pose_limits.axes: [true, true, true, false, false, false]
+    tasks.left_pose_limits.threshold: [0.05, 0.05, 0.05, 0.2, 0.2, 0.2]          # m / rad
+    tasks.left_pose_limits.activation_margin: [0.01, 0.01, 0.01, 0.03, 0.03, 0.03]  # alpha
+    tasks.left_pose_limits.release_margin: [0.02, 0.02, 0.02, 0.06, 0.06, 0.06]     # delta
+    tasks.left_pose_limits.eps: 0.0001
+    tasks.left_pose_limits.gain: [1.0, 1.0, 1.0, 0.7, 0.7, 0.7]
+    tasks.left_pose_limits.max_repulsive_velocity: 0.1
+
+    tasks.right_pose_limits.plugin: task_priority_kinematic_control/FramePoseLimitsTask
+    tasks.right_pose_limits.enabled: false
+    tasks.right_pose_limits.priority: 20.0
+    tasks.right_pose_limits.group: right
+    tasks.right_pose_limits.debug: true
+    tasks.right_pose_limits.publish_marker_rate: 2.0  # Hz
+    tasks.right_pose_limits.frame_id: girona500/bravo_right/tool
+    tasks.right_pose_limits.axes: [true, true, true, false, false, false]
+    tasks.right_pose_limits.threshold: [0.05, 0.05, 0.05, 0.2, 0.2, 0.2]          # m / rad
+    tasks.right_pose_limits.activation_margin: [0.01, 0.01, 0.01, 0.03, 0.03, 0.03]  # alpha
+    tasks.right_pose_limits.release_margin: [0.02, 0.02, 0.02, 0.06, 0.06, 0.06]     # delta
+    tasks.right_pose_limits.eps: 0.0001
+    tasks.right_pose_limits.gain: [1.0, 1.0, 1.0, 0.7, 0.7, 0.7]
+    tasks.right_pose_limits.max_repulsive_velocity: 0.1
+
+    # End-effector position tasks (3 DoF, x/y/z only). Disabled by default.
+    # Enable/disable: rqt_reconfigure -> tasks.<id>.enabled (or /set_task_enabled).
+    # Target: geometry_msgs/PoseStamped on
+    #   /girona500/bravo/controller/task_priority/tasks/<id>/target
+    # The position is used directly in world_ned (orientation ignored).
+    # WARNING: send a target BEFORE enabling; without one the task tracks
+    # default_goal ([0, 0, 0] in world_ned).
+    tasks.right_ee_position.plugin: task_priority_kinematic_control/EndEffectorPositionTask
+    tasks.right_ee_position.enabled: false
+    tasks.right_ee_position.priority: 16.0
+    tasks.right_ee_position.group: right
+    tasks.right_ee_position.frame_id: girona500/bravo_right/tool
+    tasks.right_ee_position.gain: [0.5, 0.5, 0.5]
+
+    tasks.left_ee_position.plugin: task_priority_kinematic_control/EndEffectorPositionTask
+    tasks.left_ee_position.enabled: false
+    tasks.left_ee_position.priority: 17.0
+    tasks.left_ee_position.group: left
+    tasks.left_ee_position.frame_id: girona500/bravo_left/tool
+    tasks.left_ee_position.gain: [0.5, 0.5, 0.5]
+
+    # Norm tasks (1 row) for any frame: frame_id = end effector, girona500/base_link or other.
+    # Set-based by default: inactive inside the limit; activates at
+    # threshold - activation_margin, pushes back to threshold - release_margin and
+    # releases (hysteresis). always_active: true -> always active, drives the norm to 0
+    # (needs a controller reload to change).
+    # Target: PoseStamped (world_ned) on
+    #   /girona500/bravo/controller/task_priority/tasks/<id>/target
+    # Without a target, the pose of the frame when the task is enabled is used.
+    # axes (target axes): position [x y z] sphere, [x y] cylinder (z free), [z] slab;
+    #   orientation [rx ry rz] total angle, [rx ry] tilt only (yaw free), [rz] yaw only.
+    # Debug markers: .../task_priority_controller/<id>/limits_markers (frame world_ned);
+    # debug can be toggled at runtime, publish_marker_rate needs a reload.
+    tasks.right_position_norm.plugin: task_priority_kinematic_control/FramePositionNormLimitsTask
+    tasks.right_position_norm.enabled: false
+    tasks.right_position_norm.priority: 18.0
+    tasks.right_position_norm.group: right
+    tasks.right_position_norm.frame_id: girona500/bravo_right/tool
+    tasks.right_position_norm.axes: [true, true, true]
+    tasks.right_position_norm.threshold: [0.05]          # radius (m)
+    tasks.right_position_norm.activation_margin: [0.01]
+    tasks.right_position_norm.release_margin: [0.02]
+    tasks.right_position_norm.gain: [1.0]
+    tasks.right_position_norm.eps: 0.0001
+    tasks.right_position_norm.max_repulsive_velocity: 0.1  # m/s
+    tasks.right_position_norm.always_active: false
+    tasks.right_position_norm.debug: true
+    tasks.right_position_norm.publish_marker_rate: 2.0
+
+    tasks.left_position_norm.plugin: task_priority_kinematic_control/FramePositionNormLimitsTask
+    tasks.left_position_norm.enabled: false
+    tasks.left_position_norm.priority: 19.0
+    tasks.left_position_norm.group: left
+    tasks.left_position_norm.frame_id: girona500/bravo_left/tool
+    tasks.left_position_norm.axes: [true, true, true]
+    tasks.left_position_norm.threshold: [0.05]          # radius (m)
+    tasks.left_position_norm.activation_margin: [0.01]
+    tasks.left_position_norm.release_margin: [0.02]
+    tasks.left_position_norm.gain: [1.0]
+    tasks.left_position_norm.eps: 0.0001
+    tasks.left_position_norm.max_repulsive_velocity: 0.1  # m/s
+    tasks.left_position_norm.always_active: false
+    tasks.left_position_norm.debug: true
+    tasks.left_position_norm.publish_marker_rate: 2.0
+
+    tasks.right_orientation_norm.plugin: task_priority_kinematic_control/FrameOrientationNormLimitsTask
+    tasks.right_orientation_norm.enabled: false
+    tasks.right_orientation_norm.priority: 21.0
+    tasks.right_orientation_norm.group: right
+    tasks.right_orientation_norm.frame_id: girona500/bravo_right/tool
+    tasks.right_orientation_norm.axes: [true, true, true]
+    tasks.right_orientation_norm.threshold: [0.2]          # max angle (rad)
+    tasks.right_orientation_norm.activation_margin: [0.03]
+    tasks.right_orientation_norm.release_margin: [0.06]
+    tasks.right_orientation_norm.gain: [1.0]
+    tasks.right_orientation_norm.eps: 0.0001
+    tasks.right_orientation_norm.max_repulsive_velocity: 0.3  # rad/s
+    tasks.right_orientation_norm.always_active: false
+    tasks.right_orientation_norm.debug: true
+    tasks.right_orientation_norm.publish_marker_rate: 2.0
+
+    tasks.left_orientation_norm.plugin: task_priority_kinematic_control/FrameOrientationNormLimitsTask
+    tasks.left_orientation_norm.enabled: false
+    tasks.left_orientation_norm.priority: 22.0
+    tasks.left_orientation_norm.group: left
+    tasks.left_orientation_norm.frame_id: girona500/bravo_left/tool
+    tasks.left_orientation_norm.axes: [true, true, true]
+    tasks.left_orientation_norm.threshold: [0.2]          # max angle (rad)
+    tasks.left_orientation_norm.activation_margin: [0.03]
+    tasks.left_orientation_norm.release_margin: [0.06]
+    tasks.left_orientation_norm.gain: [1.0]
+    tasks.left_orientation_norm.eps: 0.0001
+    tasks.left_orientation_norm.max_repulsive_velocity: 0.3  # rad/s
+    tasks.left_orientation_norm.always_active: false
+    tasks.left_orientation_norm.debug: true
+    tasks.left_orientation_norm.publish_marker_rate: 2.0
+
+    # Arm manipulability w = sqrt(det(Jp Jp^T)) of the tip position Jacobian (arm joints only).
+    # Set-based: activates when w < w_min and raises w along its normalized gradient
+    # (desired = min(gain_scalar * (w_des - w) / w_des, max_velocity) rad/s) until w >= w_des.
+    # Bravo URDF sampling gave w ~ 0.019 at the 10th percentile and ~ 0.048 at
+    # the median (2,000 uniform joint samples); the deploy pose gives w ~ 0.112.
+    # Lowest priority: only uses the null space left by every other task.
+    # Status error = [w, w_min, w_des]: .../task_priority/tasks/<id>/state
+    # Debug markers: .../task_priority_controller/<id>/limits_markers (frame world_ned).
+    # Ellipsoid at the tip (radii = ellipsoid_scale * singular values of Jp);
+    # red = active / w < w_min, yellow = w < w_des, green = well conditioned.
+    tasks.right_manipulability.plugin: task_priority_kinematic_control/ArmManipulabilityTask
+    tasks.right_manipulability.enabled: true
+    tasks.right_manipulability.priority: 24.0
+    tasks.right_manipulability.group: right
+    tasks.right_manipulability.arm: right
+    tasks.right_manipulability.w_min: 0.02
+    tasks.right_manipulability.w_des: 0.04
+    tasks.right_manipulability.gain_scalar: 1.0
+    tasks.right_manipulability.max_velocity: 0.3  # rad/s along the gradient direction
+    tasks.right_manipulability.fd_step: 0.0001
+    tasks.right_manipulability.debug: true
+    tasks.right_manipulability.publish_marker_rate: 2.0
+    tasks.right_manipulability.ellipsoid_scale: 0.5
+
+    tasks.left_manipulability.plugin: task_priority_kinematic_control/ArmManipulabilityTask
+    tasks.left_manipulability.enabled: true
+    tasks.left_manipulability.priority: 25.0
+    tasks.left_manipulability.group: left
+    tasks.left_manipulability.arm: left
+    tasks.left_manipulability.w_min: 0.02
+    tasks.left_manipulability.w_des: 0.04
+    tasks.left_manipulability.gain_scalar: 1.0
+    tasks.left_manipulability.max_velocity: 0.3  # rad/s along the gradient direction
+    tasks.left_manipulability.fd_step: 0.0001
+    tasks.left_manipulability.debug: true
+    tasks.left_manipulability.publish_marker_rate: 2.0
+    tasks.left_manipulability.ellipsoid_scale: 0.5
+
+    # Whole-body nominal streamed by the Pose planner ("Optimize whole trajectory").
+    # It has no rows without a live reference (joint_command_timeout). Every reference
+    # also retargets sync_tasks, so these holds neither fight it nor pull back afterwards.
+    # Rows: [x, y, z, roll, pitch, yaw, left joint1..6, right joint1..6].
+    # Roll and pitch stay with `stabilize`.
+    tasks.robot_nominal.plugin: task_priority_kinematic_control/RobotNominalTask
+    tasks.robot_nominal.enabled: true
+    tasks.robot_nominal.priority: 26.0
+    tasks.robot_nominal.group: whole_body
+    tasks.robot_nominal.gain: [0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    tasks.robot_nominal.activation: [1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    tasks.robot_nominal.joint_command_timeout: 0.3
+    tasks.robot_nominal.sync_tasks: [base_pose, left_arm_nominal, right_arm_nominal]

@@ -15,6 +15,7 @@
   <exec_depend>forward_command_controller</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>joint_trajectory_controller</exec_depend>
+  <exec_depend>task_priority_kinematic_control</exec_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>

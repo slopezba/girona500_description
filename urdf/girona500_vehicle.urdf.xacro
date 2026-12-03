@@ -9,6 +9,13 @@
           <mesh filename="package://girona500_description/meshes/girona500.dae" />
         </geometry>
       </visual>
+      <!-- Reuse the aligned hull mesh for MoveIt arm-to-vehicle collision checks. -->
+      <collision>
+        <origin rpy="-1.57 0 3.14" xyz="0.7 0 0.4" />
+        <geometry>
+          <mesh filename="package://girona500_description/meshes/girona500.dae" />
+        </geometry>
+      </collision>
     </link>
 
 

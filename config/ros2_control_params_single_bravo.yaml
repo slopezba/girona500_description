@@ -445,7 +445,7 @@
     # under the center hull and stop at x=0.58 m to leave the mounts clear.
     tasks.self_collision_avoidance.planes.z_guard.reference_frame: girona500/base_link
     tasks.self_collision_avoidance.planes.z_guard.normal_axis: z
-    tasks.self_collision_avoidance.planes.z_guard.position: 0.56
+    tasks.self_collision_avoidance.planes.z_guard.position: 0.38  # just above the Bravo mounts (z=0.4); the arms hang below it
     tasks.self_collision_avoidance.planes.z_guard.allowed_side: positive
     tasks.self_collision_avoidance.planes.z_guard.bounds_min: [-0.83, -0.22]
     tasks.self_collision_avoidance.planes.z_guard.bounds_max: [0.58, 0.22]

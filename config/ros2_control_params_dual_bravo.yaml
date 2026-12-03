@@ -477,7 +477,6 @@
       - left_arm_nominal
       - right_arm_nominal
       - EndEffectors_Relative_pose
-      - EndEffectors_Facing
       - Facing_max_distance
       - Facing_pointing
       - Facing_roll
@@ -705,24 +704,8 @@
     tasks.EndEffectors_Relative_pose.gain: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4]
     tasks.EndEffectors_Relative_pose.activation: [1, 1, 1, 1, 1, 1]
 
-    # Both EE face each other. Target topic: task_priority/tasks/EndEffectors_Facing/facing_target
-    # (task_priority_kinematic_control/msg/FacingTarget). Rows: [left pointing(2), right pointing(2), roll, distance].
-    # roll_angle / distance are optional defaults; if omitted, the current values are kept.
-    tasks.EndEffectors_Facing.plugin: task_priority_kinematic_control/EndEffectorsFacingTask
-    tasks.EndEffectors_Facing.enabled: false
-    tasks.EndEffectors_Facing.priority: 24.0
-    tasks.EndEffectors_Facing.group: bimanual
-    tasks.EndEffectors_Facing.left_frame: girona500/bravo_left/tool
-    tasks.EndEffectors_Facing.right_frame: girona500/bravo_right/tool
-    # The fixed jaws_base_link -> tool joint translates along local +Z without rotation.
-    tasks.EndEffectors_Facing.left_pointing_axis: [0.0, 0.0, 1.0]
-    tasks.EndEffectors_Facing.right_pointing_axis: [0.0, 0.0, 1.0]
-    tasks.EndEffectors_Facing.min_distance: 0.02
-    tasks.EndEffectors_Facing.gain: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2]
-    tasks.EndEffectors_Facing.activation: [1, 1, 1, 1, 1, 1]
-
-    # Split facing (replaces EndEffectors_Facing once the planner uses it). All take the same
-    # FacingTarget / FacingReference and left/right offsets on task_priority/tasks/<id>/...
+    # Pointing, roll and signed distance share a FacingReference. The distance cap
+    # uses its configured limits. All have left/right offsets on task_priority/tasks/<id>/...
     # mode: equality | set_based. Angles in rad.
     # Hierarchy: Facing_max_distance (after the safety tasks) > Facing_pointing > Facing_roll
     # > ... > Facing_distance (below the other tasks, above manipulability and robot_nominal).

@@ -413,44 +413,85 @@
     tasks.self_collision_avoidance.degenerate_axis_distance: 1.0e-6
     tasks.self_collision_avoidance.publish_capsules: true
     tasks.self_collision_avoidance.capsule_publish_rate: 2.0
-    # Approximate capsule coverage of the upper arm and wrist through the tool.
+    # Capsules approximate the upper arm, elbow and wrist through the tool.
     tasks.self_collision_avoidance.capsule_names:
       - bravo_proximal
+      - bravo_middle
       - bravo_distal
     tasks.self_collision_avoidance.capsules.bravo_proximal.start_frame: girona500/bravo/link2
     tasks.self_collision_avoidance.capsules.bravo_proximal.end_frame: girona500/bravo/link3
     tasks.self_collision_avoidance.capsules.bravo_proximal.radius: 0.05
+    tasks.self_collision_avoidance.capsules.bravo_middle.start_frame: girona500/bravo/link3
+    tasks.self_collision_avoidance.capsules.bravo_middle.end_frame: girona500/bravo/link4
+    tasks.self_collision_avoidance.capsules.bravo_middle.radius: 0.06
     tasks.self_collision_avoidance.capsules.bravo_distal.start_frame: girona500/bravo/link4
     tasks.self_collision_avoidance.capsules.bravo_distal.end_frame: girona500/bravo/tool
     tasks.self_collision_avoidance.capsules.bravo_distal.radius: 0.045
+    # Adjacent capsules share endpoints. The proximal and distal caps also
+    # have less than safe_distance between them across the short elbow segment.
     tasks.self_collision_avoidance.ignored_collision_pairs:
+      - "bravo_proximal,bravo_middle"
+      - "bravo_middle,bravo_distal"
       - "bravo_proximal,bravo_distal"
 
-    # In base_link, the mounts sit at x=0.60, z=0.40, y=+/-0.1382 m (y=0 for one arm).
-    # The central hull nose reaches x~0.705 m in the visual mesh. Put the front guard
-    # at x=0.71 m (mount x + 0.11 m) over the center of the hull in Y/Z. Only check
-    # the distal capsules so the proximal links can pass through the mount region.
-    tasks.self_collision_avoidance.plane_names: [body_guard, z_guard]
+    # Finite barriers in base_link (+Z down). Front and bottom skip the
+    # proximal capsules, which start inside the guarded mounting region.
+    tasks.self_collision_avoidance.plane_names: [body_guard, z_guard, side_guard_left, side_guard_right, top_guard]
     tasks.self_collision_avoidance.planes.body_guard.reference_frame: girona500/base_link
     tasks.self_collision_avoidance.planes.body_guard.normal_axis: x
     tasks.self_collision_avoidance.planes.body_guard.position: 0.71
     tasks.self_collision_avoidance.planes.body_guard.allowed_side: positive
-    tasks.self_collision_avoidance.planes.body_guard.bounds_min: [-0.22, -0.35]
+    tasks.self_collision_avoidance.planes.body_guard.bounds_min: [-0.22, -0.14]
     tasks.self_collision_avoidance.planes.body_guard.bounds_max: [0.22, 0.56]
     tasks.self_collision_avoidance.planes.body_guard.checked_capsules:
+      - bravo_middle
       - bravo_distal
 
-    # In base_link, +Z points down. Put the underside guard at z=0.56 m
-    # (mount z + 0.16 m), just below the lower hull mesh. Bound it in X/Y
-    # under the center hull and stop at x=0.58 m to leave the mounts clear.
+    # Underside of the lower hull, bounded in X/Y by its footprint.
     tasks.self_collision_avoidance.planes.z_guard.reference_frame: girona500/base_link
     tasks.self_collision_avoidance.planes.z_guard.normal_axis: z
-    tasks.self_collision_avoidance.planes.z_guard.position: 0.38  # just above the Bravo mounts (z=0.4); the arms hang below it
+    tasks.self_collision_avoidance.planes.z_guard.position: 0.56
     tasks.self_collision_avoidance.planes.z_guard.allowed_side: positive
-    tasks.self_collision_avoidance.planes.z_guard.bounds_min: [-0.83, -0.22]
-    tasks.self_collision_avoidance.planes.z_guard.bounds_max: [0.58, 0.22]
+    tasks.self_collision_avoidance.planes.z_guard.bounds_min: [-0.83, -0.16]
+    tasks.self_collision_avoidance.planes.z_guard.bounds_max: [0.7, 0.16]
     tasks.self_collision_avoidance.planes.z_guard.checked_capsules:
+      - bravo_middle
+      - bravo_distal
+
+    # Outward-facing guards cover the height of the wide upper cylinders
+    # and end behind the nose. Bounds on Y-normal guards are in X/Z.
+    tasks.self_collision_avoidance.planes.side_guard_left.reference_frame: girona500/base_link
+    tasks.self_collision_avoidance.planes.side_guard_left.normal_axis: y
+    tasks.self_collision_avoidance.planes.side_guard_left.position: -0.52
+    tasks.self_collision_avoidance.planes.side_guard_left.allowed_side: negative
+    tasks.self_collision_avoidance.planes.side_guard_left.bounds_min: [-0.65, -0.46]
+    tasks.self_collision_avoidance.planes.side_guard_left.bounds_max: [0.65, -0.14]
+    tasks.self_collision_avoidance.planes.side_guard_left.checked_capsules:
       - bravo_proximal
+      - bravo_middle
+      - bravo_distal
+
+    tasks.self_collision_avoidance.planes.side_guard_right.reference_frame: girona500/base_link
+    tasks.self_collision_avoidance.planes.side_guard_right.normal_axis: y
+    tasks.self_collision_avoidance.planes.side_guard_right.position: 0.52
+    tasks.self_collision_avoidance.planes.side_guard_right.allowed_side: positive
+    tasks.self_collision_avoidance.planes.side_guard_right.bounds_min: [-0.65, -0.46]
+    tasks.self_collision_avoidance.planes.side_guard_right.bounds_max: [0.65, -0.14]
+    tasks.self_collision_avoidance.planes.side_guard_right.checked_capsules:
+      - bravo_proximal
+      - bravo_middle
+      - bravo_distal
+
+    # One rectangle spans the underside of both upper cylinders.
+    tasks.self_collision_avoidance.planes.top_guard.reference_frame: girona500/base_link
+    tasks.self_collision_avoidance.planes.top_guard.normal_axis: z
+    tasks.self_collision_avoidance.planes.top_guard.position: -0.14
+    tasks.self_collision_avoidance.planes.top_guard.allowed_side: positive
+    tasks.self_collision_avoidance.planes.top_guard.bounds_min: [-0.8, -0.51]
+    tasks.self_collision_avoidance.planes.top_guard.bounds_max: [0.7, 0.51]
+    tasks.self_collision_avoidance.planes.top_guard.checked_capsules:
+      - bravo_proximal
+      - bravo_middle
       - bravo_distal
 
     # Bounds on Euler [roll, pitch], in radians. Initially +/-20 degrees.
@@ -475,7 +516,7 @@
     tasks.stabilize.roll_pitch_control: true
     tasks.stabilize.allow_roll_pitch: false
     tasks.stabilize.feedforward_timeout: 0.5
-    tasks.stabilize.priority: 3.0
+    tasks.stabilize.priority: 4.0
     tasks.stabilize.group: base
     tasks.stabilize.frame_id: girona500/base_link
     tasks.stabilize.activation: [0, 0, 0, 1, 1, 0]
@@ -483,7 +524,7 @@
 
     tasks.base_pose.plugin: task_priority_kinematic_control/FramePoseTask
     tasks.base_pose.enabled: true
-    tasks.base_pose.priority: 6.0
+    tasks.base_pose.priority: 7.0
     tasks.base_pose.group: base
     tasks.base_pose.frame_id: girona500/base_link
     tasks.base_pose.activation: [1, 1, 1, 0, 0, 1]
@@ -492,13 +533,13 @@
     # Reserved and enabled atomically by the Cartesian execution coordinator.
     tasks.base_pose_trajectory.plugin: task_priority_kinematic_control/BasePoseTrajectoryTask
     tasks.base_pose_trajectory.enabled: false
-    tasks.base_pose_trajectory.priority: 6.0
+    tasks.base_pose_trajectory.priority: 7.0
     tasks.base_pose_trajectory.group: base
     tasks.base_pose_trajectory.gain: [1.0, 1.0, 1.0, 0.7, 0.7, 0.7]
 
     tasks.left_pose.plugin: task_priority_kinematic_control/FramePoseTask
     tasks.left_pose.enabled: true
-    tasks.left_pose.priority: 5.0
+    tasks.left_pose.priority: 6.0
     tasks.left_pose.group: left
     tasks.left_pose.frame_id: girona500/bravo/tool
     tasks.left_pose.use_offset: false
@@ -522,7 +563,7 @@
 
     tasks.left_joint_trajectory.plugin: task_priority_kinematic_control/JointTrajectoryTask
     tasks.left_joint_trajectory.enabled: false
-    tasks.left_joint_trajectory.priority: 7.0
+    tasks.left_joint_trajectory.priority: 8.0
     tasks.left_joint_trajectory.group: left
     tasks.left_joint_trajectory.joint_names:
       - girona500/bravo/joint1
@@ -538,7 +579,7 @@
 
     tasks.left_arm_nominal.plugin: task_priority_kinematic_control/JointNominalTask
     tasks.left_arm_nominal.enabled: false
-    tasks.left_arm_nominal.priority: 10.0
+    tasks.left_arm_nominal.priority: 11.0
     tasks.left_arm_nominal.group: left
     tasks.left_arm_nominal.joint_names:
       - girona500/bravo/joint1
@@ -555,7 +596,7 @@
     tasks.base_yaw.plugin: task_priority_kinematic_control/BaseYawTask
     # Yaw is held by base_pose when enabled by teleop.
     tasks.base_yaw.enabled: false
-    tasks.base_yaw.priority: 14.0
+    tasks.base_yaw.priority: 15.0
     tasks.base_yaw.group: base
     tasks.base_yaw.target_yaw: 0.0
     tasks.base_yaw.gain_scalar: 0.5
@@ -567,7 +608,7 @@
     # (PoseStamped in the world frame); without a target it holds the current pose.
     tasks.left_pose_limits.plugin: task_priority_kinematic_control/FramePoseLimitsTask
     tasks.left_pose_limits.enabled: false
-    tasks.left_pose_limits.priority: 15.0
+    tasks.left_pose_limits.priority: 16.0
     tasks.left_pose_limits.group: left
     # Debug markers (topic .../task_priority_controller/left_pose_limits/limits_markers,
     # frame world_ned): box = allowed position, rings = allowed rx/ry/rz.
@@ -594,7 +635,7 @@
 
     tasks.left_ee_position.plugin: task_priority_kinematic_control/EndEffectorPositionTask
     tasks.left_ee_position.enabled: false
-    tasks.left_ee_position.priority: 17.0
+    tasks.left_ee_position.priority: 18.0
     tasks.left_ee_position.group: left
     tasks.left_ee_position.frame_id: girona500/bravo/tool
     tasks.left_ee_position.gain: [0.5, 0.5, 0.5]
@@ -614,7 +655,7 @@
 
     tasks.left_position_norm.plugin: task_priority_kinematic_control/FramePositionNormLimitsTask
     tasks.left_position_norm.enabled: false
-    tasks.left_position_norm.priority: 19.0
+    tasks.left_position_norm.priority: 20.0
     tasks.left_position_norm.group: left
     tasks.left_position_norm.frame_id: girona500/bravo/tool
     tasks.left_position_norm.axes: [true, true, true]
@@ -630,7 +671,7 @@
 
     tasks.left_orientation_norm.plugin: task_priority_kinematic_control/FrameOrientationNormLimitsTask
     tasks.left_orientation_norm.enabled: false
-    tasks.left_orientation_norm.priority: 22.0
+    tasks.left_orientation_norm.priority: 23.0
     tasks.left_orientation_norm.group: left
     tasks.left_orientation_norm.frame_id: girona500/bravo/tool
     tasks.left_orientation_norm.axes: [true, true, true]
@@ -649,15 +690,15 @@
     # (desired = min(gain_scalar * (w_des - w) / w_des, max_velocity) rad/s) until w >= w_des.
     # Bravo URDF sampling gave w ~ 0.019 at the 10th percentile and ~ 0.048 at
     # the median (2,000 uniform joint samples); the deploy pose gives w ~ 0.112.
-    # Lowest priority: only uses the null space left by every other task.
+    # Disabled at startup. When enabled, runs just above robot_nominal.
     # Status error = [w, w_min, w_des]: .../task_priority/tasks/<id>/state
     # Debug markers: .../task_priority_controller/<id>/limits_markers (frame world_ned).
     # Ellipsoid at the tip (radii = ellipsoid_scale * singular values of Jp);
     # red = active / w < w_min, yellow = w < w_des, green = well conditioned.
 
     tasks.left_manipulability.plugin: task_priority_kinematic_control/ArmManipulabilityTask
-    tasks.left_manipulability.enabled: true
-    tasks.left_manipulability.priority: 25.0
+    tasks.left_manipulability.enabled: false
+    tasks.left_manipulability.priority: 28.0
     tasks.left_manipulability.group: left
     tasks.left_manipulability.arm: left
     tasks.left_manipulability.w_min: 0.02
@@ -676,7 +717,7 @@
     # Roll and pitch stay with `stabilize`.
     tasks.robot_nominal.plugin: task_priority_kinematic_control/RobotNominalTask
     tasks.robot_nominal.enabled: true
-    tasks.robot_nominal.priority: 26.0
+    tasks.robot_nominal.priority: 29.0
     tasks.robot_nominal.group: whole_body
     tasks.robot_nominal.gain: [0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
     tasks.robot_nominal.activation: [1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1]

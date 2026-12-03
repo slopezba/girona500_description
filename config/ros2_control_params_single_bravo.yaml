@@ -231,6 +231,8 @@
       type: forward_command_controller/ForwardCommandController
     bravo_gripper_position_controller:
       type: forward_command_controller/ForwardCommandController
+    bravo_cartesian_velocity_controller:
+      type: sura_controllers/uvms/AlphaCartesianVelocityController
     bravo_joint_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
     task_priority_controller:
@@ -498,7 +500,7 @@
     tasks.left_pose.use_offset: false
     tasks.left_pose.offset_timeout: 0.5
     tasks.left_pose.activation: [1, 1, 1, 1, 1, 1]
-    tasks.left_pose.gain: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    tasks.left_pose.gain: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
 
     tasks.joint_limits.plugin: task_priority_kinematic_control/JointLimitsTask
     tasks.joint_limits.enabled: true
@@ -525,7 +527,7 @@
       - girona500/bravo/joint4
       - girona500/bravo/joint5
       - girona500/bravo/joint6
-    tasks.left_joint_trajectory.gain: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    tasks.left_joint_trajectory.gain: [2.0, 2.0, 2.0, 2.0, 2.0, 2.0]
     tasks.left_joint_trajectory.goal_tolerance: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05]
     tasks.left_joint_trajectory.trajectory_timeout: 0.5
     tasks.left_joint_trajectory.hold_last_point: true
@@ -544,7 +546,7 @@
     # Bravo deploy pose. The bent shoulder and elbow put the tool ~0.67 m
     # ahead of the mount with its approach axis pointing forward.
     tasks.left_arm_nominal.target: [0.0, 0.7853, -0.7853, 0.0, -1.57, 0.0]
-    tasks.left_arm_nominal.gain: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2]
+    tasks.left_arm_nominal.gain: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
 
     tasks.base_yaw.plugin: task_priority_kinematic_control/BaseYawTask
     # Yaw is held by base_pose when enabled by teleop.
@@ -676,3 +678,35 @@
     tasks.robot_nominal.activation: [1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1]
     tasks.robot_nominal.joint_command_timeout: 0.3
     tasks.robot_nominal.sync_tasks: [base_pose, left_arm_nominal]
+
+/girona500/bravo/controller/bravo_cartesian_velocity_controller:
+  ros__parameters:
+    command_topic: /girona500/bravo/controller/bravo_cartesian_velocity_controller/twist
+    robot_description_source_node: /girona500/robot_state_publisher
+    base_frame: girona500/bravo/base_link
+    tip_frame: girona500/bravo/tool
+    end_effector_pose_topic: /girona500/bravo/controller/bravo_cartesian_velocity_controller/end_effector_pose
+    end_effector_pose_publish_rate: 20.0
+    joints:
+      - girona500/bravo/joint1
+      - girona500/bravo/joint2
+      - girona500/bravo/joint3
+      - girona500/bravo/joint4
+      - girona500/bravo/joint5
+      - girona500/bravo/joint6
+    # Same reduced scheme as the Alpha: joints 1-3 solve the linear velocity,
+    # joint5 pitches and joint6 rolls the tool; joint4 is held.
+    ik_joints:
+      - girona500/bravo/joint1
+      - girona500/bravo/joint2
+      - girona500/bravo/joint3
+    angular_y_joint: girona500/bravo/joint5
+    angular_z_joint: girona500/bravo/joint6
+    velocity_limits: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    dls_lambda: 0.05
+    command_timeout_sec: 0.5
+    linear_pose_hold_enabled: true
+    linear_hold_active_command_only: true
+    linear_hold_kp: 1.0
+    linear_hold_ki: 0.0
+    linear_hold_kd: 0.0

@@ -20,11 +20,13 @@ description:
       - bravo_left_forward_position_controller
       - bravo_left_gripper_velocity_controller
       - bravo_left_gripper_position_controller
+      - bravo_left_cartesian_velocity_controller
       - bravo_left_joint_trajectory_controller
       - bravo_right_forward_velocity_controller
       - bravo_right_forward_position_controller
       - bravo_right_gripper_velocity_controller
       - bravo_right_gripper_position_controller
+      - bravo_right_cartesian_velocity_controller
       - bravo_right_joint_trajectory_controller
       - task_priority_controller
 

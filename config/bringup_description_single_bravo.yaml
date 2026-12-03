@@ -20,6 +20,7 @@ description:
       - bravo_forward_position_controller
       - bravo_gripper_velocity_controller
       - bravo_gripper_position_controller
+      - bravo_cartesian_velocity_controller
       - bravo_joint_trajectory_controller
       - task_priority_controller
 

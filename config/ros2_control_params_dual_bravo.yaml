@@ -384,6 +384,8 @@
 
 /girona500/bravo/controller/task_priority_controller:
   ros__parameters:
+    # Keep TP services under the robot so they do not clash with other robots on the domain.
+    services_namespace: /girona500/bravo/controller/task_priority
     # Posture settling tolerances, shared by offline validation and application.
     posture.position_tolerance: 0.02  # 2 cm, Euclidean base position error
     posture.orientation_tolerance: 0.07  # radians, about 4 degrees

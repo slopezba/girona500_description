@@ -418,21 +418,27 @@
       - bravo_proximal
       - bravo_middle
       - bravo_distal
+      - bravo_gripper
     tasks.self_collision_avoidance.capsules.bravo_proximal.start_frame: girona500/bravo/link2
     tasks.self_collision_avoidance.capsules.bravo_proximal.end_frame: girona500/bravo/link3
     tasks.self_collision_avoidance.capsules.bravo_proximal.radius: 0.05
     tasks.self_collision_avoidance.capsules.bravo_middle.start_frame: girona500/bravo/link3
-    tasks.self_collision_avoidance.capsules.bravo_middle.end_frame: girona500/bravo/link4
+    tasks.self_collision_avoidance.capsules.bravo_middle.end_frame: girona500/bravo/link5
     tasks.self_collision_avoidance.capsules.bravo_middle.radius: 0.06
-    tasks.self_collision_avoidance.capsules.bravo_distal.start_frame: girona500/bravo/link4
-    tasks.self_collision_avoidance.capsules.bravo_distal.end_frame: girona500/bravo/tool
+    tasks.self_collision_avoidance.capsules.bravo_distal.start_frame: girona500/bravo/link5
+    tasks.self_collision_avoidance.capsules.bravo_distal.end_frame: girona500/bravo/jaws_base_link
     tasks.self_collision_avoidance.capsules.bravo_distal.radius: 0.045
+    tasks.self_collision_avoidance.capsules.bravo_gripper.start_frame: girona500/bravo/jaws_base_link
+    tasks.self_collision_avoidance.capsules.bravo_gripper.end_frame: girona500/bravo/tool
+    tasks.self_collision_avoidance.capsules.bravo_gripper.radius: 0.035
     # Adjacent capsules share endpoints. The proximal and distal caps also
     # have less than safe_distance between them across the short elbow segment.
     tasks.self_collision_avoidance.ignored_collision_pairs:
       - "bravo_proximal,bravo_middle"
       - "bravo_middle,bravo_distal"
       - "bravo_proximal,bravo_distal"
+      - "bravo_distal,bravo_gripper"
+      - "bravo_middle,bravo_gripper"
 
     # Finite barriers in base_link (+Z down). Front and bottom skip the
     # proximal capsules, which start inside the guarded mounting region.
@@ -446,6 +452,7 @@
     tasks.self_collision_avoidance.planes.body_guard.checked_capsules:
       - bravo_middle
       - bravo_distal
+      - bravo_gripper
 
     # Underside of the lower hull, bounded in X/Y by its footprint.
     tasks.self_collision_avoidance.planes.z_guard.reference_frame: girona500/base_link
@@ -457,6 +464,7 @@
     tasks.self_collision_avoidance.planes.z_guard.checked_capsules:
       - bravo_middle
       - bravo_distal
+      - bravo_gripper
 
     # Outward-facing guards cover the height of the wide upper cylinders
     # and end behind the nose. Bounds on Y-normal guards are in X/Z.
@@ -470,6 +478,7 @@
       - bravo_proximal
       - bravo_middle
       - bravo_distal
+      - bravo_gripper
 
     tasks.self_collision_avoidance.planes.side_guard_right.reference_frame: girona500/base_link
     tasks.self_collision_avoidance.planes.side_guard_right.normal_axis: "y"
@@ -481,6 +490,7 @@
       - bravo_proximal
       - bravo_middle
       - bravo_distal
+      - bravo_gripper
 
     # One rectangle spans the underside of both upper cylinders.
     tasks.self_collision_avoidance.planes.top_guard.reference_frame: girona500/base_link
@@ -493,6 +503,7 @@
       - bravo_proximal
       - bravo_middle
       - bravo_distal
+      - bravo_gripper
 
     # Bounds on Euler [roll, pitch], in radians. Initially +/-20 degrees.
     tasks.stabilize_limits.plugin: task_priority_kinematic_control/StabilizeLimitsTask

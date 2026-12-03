@@ -34,7 +34,7 @@ diagnostics:
 
 cameras:
   down_camera:
-    enabled: true
+    enabled: false
     driver: usb_cam
     aruco: true
   front_camera:

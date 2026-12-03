@@ -218,7 +218,9 @@
 
 /girona500/bravo/controller/controller_manager:
   ros__parameters:
-    update_rate: 100
+    # Stonefish publishes arm states at 50 Hz and an 18-DOF task priority solve
+    # needs most of a 10 ms cycle, which starves its target and service callbacks.
+    update_rate: 50
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
     bravo_joint_state_broadcaster:

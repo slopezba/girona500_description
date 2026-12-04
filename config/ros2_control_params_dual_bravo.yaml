@@ -416,7 +416,8 @@
     posture.nominal.soft_task_weight: 50.0  # tasks between the tool task and robot_nominal
     posture.nominal.phase_weight: 10000.0  # facing phase limit and orientation penalties
     posture.nominal.global_fallback: true
-    stpik.dt: 0.1  # integration step of the offline check [s]
+    stpik.dt: 0.2  # integration step of the offline check [s]; facing paths are slow
+    stpik.wall_timeout: 120.0  # wall-time budget of one offline check [s]; long facing paths
     stpik.stall_window: 2.0
     stpik.min_position_progress: 0.00001
     stpik.min_orientation_progress: 0.001

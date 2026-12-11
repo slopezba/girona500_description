@@ -1019,6 +1019,7 @@
     tasks.right_position_norm.threshold: [0.075]          # radius (m)
     tasks.right_position_norm.activation_margin: [0.015]
     tasks.right_position_norm.release_margin: [0.03]
+    tasks.right_position_norm.hold_margin: [0.04]  # pull to 3.5 cm, release at 4.5 cm
     tasks.right_position_norm.gain: [1.5]
     tasks.right_position_norm.eps: 0.0001
     tasks.right_position_norm.max_repulsive_velocity: 0.1  # m/s
@@ -1035,6 +1036,7 @@
     tasks.left_position_norm.threshold: [0.075]          # radius (m)
     tasks.left_position_norm.activation_margin: [0.015]
     tasks.left_position_norm.release_margin: [0.03]
+    tasks.left_position_norm.hold_margin: [0.04]  # pull to 3.5 cm, release at 4.5 cm
     tasks.left_position_norm.gain: [1.5]
     tasks.left_position_norm.eps: 0.0001
     tasks.left_position_norm.max_repulsive_velocity: 0.1  # m/s

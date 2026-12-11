@@ -1043,7 +1043,7 @@
     tasks.right_position_norm.group: right
     tasks.right_position_norm.frame_id: girona500/bravo_right/tool
     tasks.right_position_norm.axes: [true, true, true]
-    tasks.right_position_norm.threshold: [0.03]          # radius (m)
+    tasks.right_position_norm.threshold: [0.05]          # radius (m)
     tasks.right_position_norm.activation_margin: [0.01]
     tasks.right_position_norm.release_margin: [0.02]
     tasks.right_position_norm.gain: [1.0]
@@ -1059,7 +1059,7 @@
     tasks.left_position_norm.group: left
     tasks.left_position_norm.frame_id: girona500/bravo_left/tool
     tasks.left_position_norm.axes: [true, true, true]
-    tasks.left_position_norm.threshold: [0.03]          # radius (m)
+    tasks.left_position_norm.threshold: [0.05]          # radius (m)
     tasks.left_position_norm.activation_margin: [0.01]
     tasks.left_position_norm.release_margin: [0.02]
     tasks.left_position_norm.gain: [1.0]

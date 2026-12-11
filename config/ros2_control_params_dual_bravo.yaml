@@ -516,10 +516,12 @@
       - hull_bottom
       - hull_left
       - hull_right
+      - bravo_right_base
       - bravo_right_proximal
       - bravo_right_middle
       - bravo_right_distal
       - bravo_right_gripper
+      - bravo_left_base
       - bravo_left_proximal
       - bravo_left_middle
       - bravo_left_distal
@@ -534,16 +536,22 @@
     tasks.self_collision_avoidance.capsules.hull_right.start_frame: girona500/hull_right_rear
     tasks.self_collision_avoidance.capsules.hull_right.end_frame: girona500/hull_right_front
     tasks.self_collision_avoidance.capsules.hull_right.radius: 0.18
+    tasks.self_collision_avoidance.capsules.bravo_right_base.start_frame: girona500/bravo_right/link1
+    tasks.self_collision_avoidance.capsules.bravo_right_base.end_frame: girona500/bravo_right/link2
+    tasks.self_collision_avoidance.capsules.bravo_right_base.radius: 0.06
     tasks.self_collision_avoidance.capsules.bravo_right_proximal.start_frame: girona500/bravo_right/link2
     tasks.self_collision_avoidance.capsules.bravo_right_proximal.end_frame: girona500/bravo_right/link3
     tasks.self_collision_avoidance.capsules.bravo_right_proximal.radius: 0.05
+    tasks.self_collision_avoidance.capsules.bravo_left_base.start_frame: girona500/bravo_left/link1
+    tasks.self_collision_avoidance.capsules.bravo_left_base.end_frame: girona500/bravo_left/link2
+    tasks.self_collision_avoidance.capsules.bravo_left_base.radius: 0.06
     tasks.self_collision_avoidance.capsules.bravo_left_proximal.start_frame: girona500/bravo_left/link2
     tasks.self_collision_avoidance.capsules.bravo_left_proximal.end_frame: girona500/bravo_left/link3
     tasks.self_collision_avoidance.capsules.bravo_left_proximal.radius: 0.05
     tasks.self_collision_avoidance.capsules.bravo_right_middle.start_frame: girona500/bravo_right/link3
     tasks.self_collision_avoidance.capsules.bravo_right_middle.end_frame: girona500/bravo_right/link5
     tasks.self_collision_avoidance.capsules.bravo_right_middle.radius: 0.06
-    tasks.self_collision_avoidance.capsules.bravo_right_distal.start_frame: girona500/bravo_right/link5
+    tasks.self_collision_avoidance.capsules.bravo_right_distal.start_frame: girona500/bravo_right/link6
     tasks.self_collision_avoidance.capsules.bravo_right_distal.end_frame: girona500/bravo_right/jaws_base_link
     tasks.self_collision_avoidance.capsules.bravo_right_distal.radius: 0.045
     tasks.self_collision_avoidance.capsules.bravo_right_gripper.start_frame: girona500/bravo_right/jaws_base_link
@@ -552,25 +560,28 @@
     tasks.self_collision_avoidance.capsules.bravo_left_middle.start_frame: girona500/bravo_left/link3
     tasks.self_collision_avoidance.capsules.bravo_left_middle.end_frame: girona500/bravo_left/link5
     tasks.self_collision_avoidance.capsules.bravo_left_middle.radius: 0.06
-    tasks.self_collision_avoidance.capsules.bravo_left_distal.start_frame: girona500/bravo_left/link5
+    tasks.self_collision_avoidance.capsules.bravo_left_distal.start_frame: girona500/bravo_left/link6
     tasks.self_collision_avoidance.capsules.bravo_left_distal.end_frame: girona500/bravo_left/jaws_base_link
     tasks.self_collision_avoidance.capsules.bravo_left_distal.radius: 0.045
     tasks.self_collision_avoidance.capsules.bravo_left_gripper.start_frame: girona500/bravo_left/jaws_base_link
     tasks.self_collision_avoidance.capsules.bravo_left_gripper.end_frame: girona500/bravo_left/tool
     tasks.self_collision_avoidance.capsules.bravo_left_gripper.radius: 0.025
-    # Adjacent capsules share endpoints; proximal and distal caps are closer
-    # than safe_distance across the short elbow. Hull capsules are rigid with
-    # each other, and the first arm link is mounted on the lower hull.
+    # Adjacent capsules share endpoints. The distal capsule starts at link6 so
+    # it stays clear of the proximal one across the elbow and that pair is
+    # checked. Hull capsules are rigid with each other; the base and proximal
+    # arm capsules are mounted on the lower hull.
     tasks.self_collision_avoidance.ignored_collision_pairs:
       - "hull_bottom,hull_left"
       - "hull_bottom,hull_right"
       - "hull_left,hull_right"
       - "hull_bottom,bravo_right_proximal"
+      - "hull_bottom,bravo_right_base"
+      - "bravo_right_base,bravo_right_proximal"
       - "hull_bottom,bravo_left_proximal"
+      - "hull_bottom,bravo_left_base"
+      - "bravo_left_base,bravo_left_proximal"
       - "bravo_right_proximal,bravo_right_middle"
-      - "bravo_right_proximal,bravo_right_distal"
       - "bravo_left_proximal,bravo_left_middle"
-      - "bravo_left_proximal,bravo_left_distal"
       - "bravo_right_middle,bravo_right_distal"
       - "bravo_right_distal,bravo_right_gripper"
       - "bravo_right_middle,bravo_right_gripper"

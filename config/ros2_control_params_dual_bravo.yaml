@@ -513,17 +513,12 @@
     tasks.self_collision_avoidance.capsule_publish_rate: 2.0
     # Capsules approximate the upper arm, elbow and wrist through the tool.
     tasks.self_collision_avoidance.capsule_names:
-      - bravo_right_proximal
       - bravo_right_middle
       - bravo_right_distal
       - bravo_right_gripper
-      - bravo_left_proximal
       - bravo_left_middle
       - bravo_left_distal
       - bravo_left_gripper
-    tasks.self_collision_avoidance.capsules.bravo_right_proximal.start_frame: girona500/bravo_right/link2
-    tasks.self_collision_avoidance.capsules.bravo_right_proximal.end_frame: girona500/bravo_right/link3
-    tasks.self_collision_avoidance.capsules.bravo_right_proximal.radius: 0.05
     tasks.self_collision_avoidance.capsules.bravo_right_middle.start_frame: girona500/bravo_right/link3
     tasks.self_collision_avoidance.capsules.bravo_right_middle.end_frame: girona500/bravo_right/link5
     tasks.self_collision_avoidance.capsules.bravo_right_middle.radius: 0.06
@@ -533,9 +528,6 @@
     tasks.self_collision_avoidance.capsules.bravo_right_gripper.start_frame: girona500/bravo_right/jaws_base_link
     tasks.self_collision_avoidance.capsules.bravo_right_gripper.end_frame: girona500/bravo_right/tool
     tasks.self_collision_avoidance.capsules.bravo_right_gripper.radius: 0.025
-    tasks.self_collision_avoidance.capsules.bravo_left_proximal.start_frame: girona500/bravo_left/link2
-    tasks.self_collision_avoidance.capsules.bravo_left_proximal.end_frame: girona500/bravo_left/link3
-    tasks.self_collision_avoidance.capsules.bravo_left_proximal.radius: 0.05
     tasks.self_collision_avoidance.capsules.bravo_left_middle.start_frame: girona500/bravo_left/link3
     tasks.self_collision_avoidance.capsules.bravo_left_middle.end_frame: girona500/bravo_left/link5
     tasks.self_collision_avoidance.capsules.bravo_left_middle.radius: 0.06
@@ -545,22 +537,18 @@
     tasks.self_collision_avoidance.capsules.bravo_left_gripper.start_frame: girona500/bravo_left/jaws_base_link
     tasks.self_collision_avoidance.capsules.bravo_left_gripper.end_frame: girona500/bravo_left/tool
     tasks.self_collision_avoidance.capsules.bravo_left_gripper.radius: 0.025
-    # Adjacent capsules share endpoints. The proximal and distal caps also
-    # have less than safe_distance between them across the short elbow segment.
+    # Adjacent capsules share endpoints. The first arm link (link2-link3) is
+    # not modelled, so it is excluded from every pair and plane check.
     tasks.self_collision_avoidance.ignored_collision_pairs:
-      - "bravo_right_proximal,bravo_right_middle"
       - "bravo_right_middle,bravo_right_distal"
-      - "bravo_right_proximal,bravo_right_distal"
       - "bravo_right_distal,bravo_right_gripper"
       - "bravo_right_middle,bravo_right_gripper"
-      - "bravo_left_proximal,bravo_left_middle"
       - "bravo_left_middle,bravo_left_distal"
-      - "bravo_left_proximal,bravo_left_distal"
       - "bravo_left_distal,bravo_left_gripper"
       - "bravo_left_middle,bravo_left_gripper"
 
-    # Finite barriers in base_link (+Z down). Front, bottom and lower sides skip
-    # the proximal capsules, which start inside the guarded mounting region.
+    # Finite barriers in base_link (+Z down). Each lower side guard checks only
+    # the arm on its own side: the other arm is legitimately beyond it.
     tasks.self_collision_avoidance.plane_names: [body_guard, front_bar_guard, z_guard, lower_side_left, lower_side_right, side_guard_left, side_guard_right, top_guard]
     tasks.self_collision_avoidance.planes.body_guard.reference_frame: girona500/base_link
     tasks.self_collision_avoidance.planes.body_guard.normal_axis: "x"
@@ -617,9 +605,6 @@
     tasks.self_collision_avoidance.planes.lower_side_left.bounds_min: [-0.83, 0.24]
     tasks.self_collision_avoidance.planes.lower_side_left.bounds_max: [0.45, 0.56]
     tasks.self_collision_avoidance.planes.lower_side_left.checked_capsules:
-      - bravo_right_middle
-      - bravo_right_distal
-      - bravo_right_gripper
       - bravo_left_middle
       - bravo_left_distal
       - bravo_left_gripper
@@ -634,9 +619,6 @@
       - bravo_right_middle
       - bravo_right_distal
       - bravo_right_gripper
-      - bravo_left_middle
-      - bravo_left_distal
-      - bravo_left_gripper
 
     # Outward-facing guards cover the height of the wide upper cylinders
     # and end behind the nose. Bounds on Y-normal guards are in X/Z.
@@ -647,7 +629,6 @@
     tasks.self_collision_avoidance.planes.side_guard_left.bounds_min: [-0.65, -0.46]
     tasks.self_collision_avoidance.planes.side_guard_left.bounds_max: [0.65, -0.14]
     tasks.self_collision_avoidance.planes.side_guard_left.checked_capsules:
-      - bravo_left_proximal
       - bravo_left_middle
       - bravo_left_distal
       - bravo_left_gripper
@@ -659,7 +640,6 @@
     tasks.self_collision_avoidance.planes.side_guard_right.bounds_min: [-0.65, -0.46]
     tasks.self_collision_avoidance.planes.side_guard_right.bounds_max: [0.65, -0.14]
     tasks.self_collision_avoidance.planes.side_guard_right.checked_capsules:
-      - bravo_right_proximal
       - bravo_right_middle
       - bravo_right_distal
       - bravo_right_gripper
@@ -672,11 +652,9 @@
     tasks.self_collision_avoidance.planes.top_guard.bounds_min: [-0.8, -0.51]
     tasks.self_collision_avoidance.planes.top_guard.bounds_max: [0.7, 0.51]
     tasks.self_collision_avoidance.planes.top_guard.checked_capsules:
-      - bravo_right_proximal
       - bravo_right_middle
       - bravo_right_distal
       - bravo_right_gripper
-      - bravo_left_proximal
       - bravo_left_middle
       - bravo_left_distal
       - bravo_left_gripper

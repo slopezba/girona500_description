@@ -561,7 +561,7 @@
 
     # Finite barriers in base_link (+Z down). Front, bottom and lower sides skip
     # the proximal capsules, which start inside the guarded mounting region.
-    tasks.self_collision_avoidance.plane_names: [body_guard, z_guard, lower_side_left, lower_side_right, side_guard_left, side_guard_right, top_guard]
+    tasks.self_collision_avoidance.plane_names: [body_guard, front_bar_guard, z_guard, lower_side_left, lower_side_right, side_guard_left, side_guard_right, top_guard]
     tasks.self_collision_avoidance.planes.body_guard.reference_frame: girona500/base_link
     tasks.self_collision_avoidance.planes.body_guard.normal_axis: "x"
     tasks.self_collision_avoidance.planes.body_guard.position: 0.71
@@ -570,6 +570,22 @@
     tasks.self_collision_avoidance.planes.body_guard.bounds_min: [-0.22, 0.24]
     tasks.self_collision_avoidance.planes.body_guard.bounds_max: [0.22, 0.56]
     tasks.self_collision_avoidance.planes.body_guard.checked_capsules:
+      - bravo_right_middle
+      - bravo_right_distal
+      - bravo_right_gripper
+      - bravo_left_middle
+      - bravo_left_distal
+      - bravo_left_gripper
+
+    # Grey frame bar between the hulls (x ~ 0.31, y +/-0.37), behind the arm
+    # mounts; fills the gap from the upper hull to the lower cylinder.
+    tasks.self_collision_avoidance.planes.front_bar_guard.reference_frame: girona500/base_link
+    tasks.self_collision_avoidance.planes.front_bar_guard.normal_axis: "x"
+    tasks.self_collision_avoidance.planes.front_bar_guard.position: 0.31
+    tasks.self_collision_avoidance.planes.front_bar_guard.allowed_side: positive
+    tasks.self_collision_avoidance.planes.front_bar_guard.bounds_min: [-0.37, -0.14]
+    tasks.self_collision_avoidance.planes.front_bar_guard.bounds_max: [0.37, 0.24]
+    tasks.self_collision_avoidance.planes.front_bar_guard.checked_capsules:
       - bravo_right_middle
       - bravo_right_distal
       - bravo_right_gripper
@@ -716,7 +732,7 @@
     tasks.left_pose.use_offset: false
     tasks.left_pose.offset_timeout: 0.5
     tasks.left_pose.activation: [1, 1, 1, 1, 1, 1]
-    tasks.left_pose.gain: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    tasks.left_pose.gain: [1.5, 1.5, 1.5, 0.5, 0.5, 0.5]
 
     tasks.right_pose.plugin: task_priority_kinematic_control/FramePoseTask
     tasks.right_pose.enabled: true
@@ -725,7 +741,7 @@
     tasks.right_pose.frame_id: girona500/bravo_right/tool
     tasks.right_pose.use_offset: false
     tasks.right_pose.offset_timeout: 0.5
-    tasks.right_pose.gain: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    tasks.right_pose.gain: [1.5, 1.5, 1.5, 0.5, 0.5, 0.5]
 
     tasks.EndEffectors_Relative_pose.plugin: task_priority_kinematic_control/EndEffectorsRelativePoseTask
     tasks.EndEffectors_Relative_pose.enabled: false
@@ -1077,7 +1093,7 @@
     tasks.right_position_norm.threshold: [0.05]          # radius (m)
     tasks.right_position_norm.activation_margin: [0.01]
     tasks.right_position_norm.release_margin: [0.02]
-    tasks.right_position_norm.gain: [1.0]
+    tasks.right_position_norm.gain: [1.5]
     tasks.right_position_norm.eps: 0.0001
     tasks.right_position_norm.max_repulsive_velocity: 0.1  # m/s
     tasks.right_position_norm.always_active: false
@@ -1093,7 +1109,7 @@
     tasks.left_position_norm.threshold: [0.05]          # radius (m)
     tasks.left_position_norm.activation_margin: [0.01]
     tasks.left_position_norm.release_margin: [0.02]
-    tasks.left_position_norm.gain: [1.0]
+    tasks.left_position_norm.gain: [1.5]
     tasks.left_position_norm.eps: 0.0001
     tasks.left_position_norm.max_repulsive_velocity: 0.1  # m/s
     tasks.left_position_norm.always_active: false

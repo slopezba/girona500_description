@@ -18,6 +18,44 @@
       </collision>
     </link>
 
+    <!-- Hull cylinder axis endpoints for task-priority self-collision capsules
+         (measured from girona500.dae; +Z down). -->
+    <link name="${robot_name}/hull_bottom_front" />
+    <joint name="${robot_name}/base_to_hull_bottom_front" type="fixed">
+      <parent link="${robot_name}/base_link" />
+      <child link="${robot_name}/hull_bottom_front" />
+      <origin rpy="0 0 0" xyz="0.545 0 0.4" />
+    </joint>
+    <link name="${robot_name}/hull_bottom_rear" />
+    <joint name="${robot_name}/base_to_hull_bottom_rear" type="fixed">
+      <parent link="${robot_name}/base_link" />
+      <child link="${robot_name}/hull_bottom_rear" />
+      <origin rpy="0 0 0" xyz="-0.67 0 0.4" />
+    </joint>
+    <link name="${robot_name}/hull_left_front" />
+    <joint name="${robot_name}/base_to_hull_left_front" type="fixed">
+      <parent link="${robot_name}/base_link" />
+      <child link="${robot_name}/hull_left_front" />
+      <origin rpy="0 0 0" xyz="0.52 -0.33 -0.33" />
+    </joint>
+    <link name="${robot_name}/hull_left_rear" />
+    <joint name="${robot_name}/base_to_hull_left_rear" type="fixed">
+      <parent link="${robot_name}/base_link" />
+      <child link="${robot_name}/hull_left_rear" />
+      <origin rpy="0 0 0" xyz="-0.615 -0.33 -0.33" />
+    </joint>
+    <link name="${robot_name}/hull_right_front" />
+    <joint name="${robot_name}/base_to_hull_right_front" type="fixed">
+      <parent link="${robot_name}/base_link" />
+      <child link="${robot_name}/hull_right_front" />
+      <origin rpy="0 0 0" xyz="0.52 0.33 -0.33" />
+    </joint>
+    <link name="${robot_name}/hull_right_rear" />
+    <joint name="${robot_name}/base_to_hull_right_rear" type="fixed">
+      <parent link="${robot_name}/base_link" />
+      <child link="${robot_name}/hull_right_rear" />
+      <origin rpy="0 0 0" xyz="-0.615 0.33 -0.33" />
+    </joint>
 
     <!-- Sensors -->
     <link name="${robot_name}/dvl" tf_type="sensor" />

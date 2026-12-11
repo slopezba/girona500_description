@@ -559,14 +559,15 @@
       - "bravo_left_distal,bravo_left_gripper"
       - "bravo_left_middle,bravo_left_gripper"
 
-    # Finite barriers in base_link (+Z down). Front and bottom skip the
-    # proximal capsules, which start inside the guarded mounting region.
-    tasks.self_collision_avoidance.plane_names: [body_guard, z_guard, side_guard_left, side_guard_right, top_guard]
+    # Finite barriers in base_link (+Z down). Front, bottom and lower sides skip
+    # the proximal capsules, which start inside the guarded mounting region.
+    tasks.self_collision_avoidance.plane_names: [body_guard, z_guard, lower_side_left, lower_side_right, side_guard_left, side_guard_right, top_guard]
     tasks.self_collision_avoidance.planes.body_guard.reference_frame: girona500/base_link
     tasks.self_collision_avoidance.planes.body_guard.normal_axis: "x"
     tasks.self_collision_avoidance.planes.body_guard.position: 0.71
     tasks.self_collision_avoidance.planes.body_guard.allowed_side: positive
-    tasks.self_collision_avoidance.planes.body_guard.bounds_min: [-0.22, -0.14]
+    # Front of the lower cylinder only (top at z = 0.24), not the upper hull.
+    tasks.self_collision_avoidance.planes.body_guard.bounds_min: [-0.22, 0.24]
     tasks.self_collision_avoidance.planes.body_guard.bounds_max: [0.22, 0.56]
     tasks.self_collision_avoidance.planes.body_guard.checked_capsules:
       - bravo_right_middle
@@ -584,6 +585,36 @@
     tasks.self_collision_avoidance.planes.z_guard.bounds_min: [-0.83, -0.16]
     tasks.self_collision_avoidance.planes.z_guard.bounds_max: [0.7, 0.16]
     tasks.self_collision_avoidance.planes.z_guard.checked_capsules:
+      - bravo_right_middle
+      - bravo_right_distal
+      - bravo_right_gripper
+      - bravo_left_middle
+      - bravo_left_distal
+      - bravo_left_gripper
+
+    # Sides of the lower cylinder (radius ~0.16), in X/Z; they end behind the
+    # arm mounts (x = 0.6) so the shoulders do not start inside the barrier.
+    tasks.self_collision_avoidance.planes.lower_side_left.reference_frame: girona500/base_link
+    tasks.self_collision_avoidance.planes.lower_side_left.normal_axis: "y"
+    tasks.self_collision_avoidance.planes.lower_side_left.position: -0.16
+    tasks.self_collision_avoidance.planes.lower_side_left.allowed_side: negative
+    tasks.self_collision_avoidance.planes.lower_side_left.bounds_min: [-0.83, 0.24]
+    tasks.self_collision_avoidance.planes.lower_side_left.bounds_max: [0.45, 0.56]
+    tasks.self_collision_avoidance.planes.lower_side_left.checked_capsules:
+      - bravo_right_middle
+      - bravo_right_distal
+      - bravo_right_gripper
+      - bravo_left_middle
+      - bravo_left_distal
+      - bravo_left_gripper
+
+    tasks.self_collision_avoidance.planes.lower_side_right.reference_frame: girona500/base_link
+    tasks.self_collision_avoidance.planes.lower_side_right.normal_axis: "y"
+    tasks.self_collision_avoidance.planes.lower_side_right.position: 0.16
+    tasks.self_collision_avoidance.planes.lower_side_right.allowed_side: positive
+    tasks.self_collision_avoidance.planes.lower_side_right.bounds_min: [-0.83, 0.24]
+    tasks.self_collision_avoidance.planes.lower_side_right.bounds_max: [0.45, 0.56]
+    tasks.self_collision_avoidance.planes.lower_side_right.checked_capsules:
       - bravo_right_middle
       - bravo_right_distal
       - bravo_right_gripper

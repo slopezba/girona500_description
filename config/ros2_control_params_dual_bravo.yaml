@@ -567,8 +567,8 @@
     tasks.self_collision_avoidance.planes.body_guard.position: 0.71
     tasks.self_collision_avoidance.planes.body_guard.allowed_side: positive
     # Front of the lower cylinder only (top at z = 0.24), not the upper hull.
-    tasks.self_collision_avoidance.planes.body_guard.bounds_min: [-0.22, 0.24]
-    tasks.self_collision_avoidance.planes.body_guard.bounds_max: [0.22, 0.56]
+    tasks.self_collision_avoidance.planes.body_guard.bounds_min: [-0.17, 0.24]
+    tasks.self_collision_avoidance.planes.body_guard.bounds_max: [0.17, 0.56]
     tasks.self_collision_avoidance.planes.body_guard.checked_capsules:
       - bravo_right_middle
       - bravo_right_distal
@@ -577,14 +577,14 @@
       - bravo_left_distal
       - bravo_left_gripper
 
-    # Grey frame bar between the hulls (x ~ 0.31, y +/-0.37), behind the arm
+    # Grey frame bar between the hulls (x ~ 0.31); guarded over y +/-0.2, behind the arm
     # mounts; fills the gap from the upper hull to the lower cylinder.
     tasks.self_collision_avoidance.planes.front_bar_guard.reference_frame: girona500/base_link
     tasks.self_collision_avoidance.planes.front_bar_guard.normal_axis: "x"
     tasks.self_collision_avoidance.planes.front_bar_guard.position: 0.31
     tasks.self_collision_avoidance.planes.front_bar_guard.allowed_side: positive
-    tasks.self_collision_avoidance.planes.front_bar_guard.bounds_min: [-0.37, -0.14]
-    tasks.self_collision_avoidance.planes.front_bar_guard.bounds_max: [0.37, 0.24]
+    tasks.self_collision_avoidance.planes.front_bar_guard.bounds_min: [-0.2, -0.14]
+    tasks.self_collision_avoidance.planes.front_bar_guard.bounds_max: [0.2, 0.24]
     tasks.self_collision_avoidance.planes.front_bar_guard.checked_capsules:
       - bravo_right_middle
       - bravo_right_distal

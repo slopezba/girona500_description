@@ -320,16 +320,20 @@
     # Initial posture check only: allowed drift of higher-priority equality tasks per row
     # (metres / radians). The posture search still keeps them exact.
     posture.equality_tolerance: 0.02
-    # Worst safety cost over the complete Cartesian trajectory from the candidate posture.
+    posture.nullspace_tolerance: 0.005  # pointing (rad) and distance (m) during the transition
+    posture.minimum_step: 0.001  # smallest backtracking step in generalized coordinates
+    posture.correction_iterations: 4
+    posture.move_base: false  # pose reconfiguration may opt in to base DOFs
+    posture.translation_scale: 0.15  # m; movement cost normalization
+    posture.nominal.minimum_step: 0.001
+    posture.nominal.constraint_weight: 100.0
+    posture.nominal.regularization: 0.0001
+    # Shared rollout cost weights; safety margins come from the set-based tasks.
     posture.movement_weight: 0.05
     posture.tilt_weight: 1.0
     posture.joint_weight: 1.0
     posture.stabilize_weight: 1.0
     posture.self_collision_weight: 1.0
-    posture.clearance_weight: 1.0  # external obstacles only
-    posture.activation_penalty: 100.0  # inactive proximity cost is at most 1
-    posture.collision_buffer: 0.06  # obstacle preventive distance [m]
-    posture.obstacle_activation_distance: 0.02  # strong obstacle penalty below this distance [m]
     # Whole-body nominal trajectory (robot_nominal): SQP over all knots, then layered
     # sampling + dynamic programming as fallback; always validated with STPIK.
     posture.nominal.equality_tolerance: 0.02  # per equality row: metres / radians; set-based limits unchanged
@@ -337,10 +341,6 @@
     posture.nominal.knot_dt: 0.25  # knot spacing [s] (capped by max_knots)
     posture.nominal.max_knots: 60.0
     posture.nominal.velocity_fraction: 0.8  # share of velocity_limits usable by the nominal
-    posture.nominal.smooth_weight: 1.0
-    posture.nominal.soft_task_weight: 50.0  # tasks between the tool task and robot_nominal
-    posture.nominal.phase_weight: 10000.0  # facing phase limit and orientation penalties
-    posture.nominal.global_fallback: true
     stpik.dt: 0.1  # integration step of the offline check [s]
     stpik.stall_window: 2.0
     stpik.min_position_progress: 0.00001

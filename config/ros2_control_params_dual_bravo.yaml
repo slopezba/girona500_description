@@ -395,7 +395,7 @@
     # Initial posture check only: allowed drift of higher-priority equality tasks per row
     # (metres / radians). The posture search still keeps them exact.
     posture.equality_tolerance: 0.02
-    posture.nullspace_tolerance: 0.005  # IP search drift only, per task row [rad or m]
+    posture.nullspace_tolerance: 0.005  # start-space drift per task row [rad or m]
     posture.minimum_step: 0.001  # smallest backtracking step in generalized coordinates
     posture.correction_iterations: 4
     posture.move_base: false  # pose reconfiguration may opt in to base DOFs
@@ -425,6 +425,8 @@
     posture.nominal.velocity_fraction: 0.8  # share of velocity_limits usable by the nominal
     stpik.dt: 0.05  # validation integration step [s]
     stpik.screening_dt: 0.2  # candidate screening integration step [s]
+    posture.ip.samples: 24  # global self-motion samples; 0 runs local descent only
+    posture.ip.refine_best: 3  # top sampled starts to refine with local descent
     posture.screening_stride: 3  # accepted descent steps between screenings
     posture.max_candidates: 5  # maximum screened posture candidates
     stpik.wall_timeout: 120.0  # wall-time budget of one offline check [s]; long facing paths

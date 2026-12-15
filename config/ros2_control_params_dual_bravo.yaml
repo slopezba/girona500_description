@@ -406,11 +406,18 @@
     # Shared rollout cost weights; safety margins come from the set-based tasks.
     posture.movement_weight: 0.05
     posture.tilt_weight: 1.0
-    posture.joint_weight: 1.0
-    posture.stabilize_weight: 1.0
-    posture.self_collision_weight: 1.0
+    posture.task_weights.joint_limits: 1.0
+    posture.task_weights.stabilize_limits: 1.0
+    posture.task_weights.self_collision_avoidance: 1.0
+    posture.task_weights.Facing_distance: 1.0
+    posture.task_weights.Facing_max_distance: 1.0
+    posture.task_weights.Facing_roll: 1.0
+    posture.task_weights.left_position_norm: 1.0
+    posture.task_weights.right_position_norm: 1.0
     posture.preferred_margin_weight: 0.1  # cost per squared normalized margin deficit
     posture.activation_time_weight: 0.01  # cost per smooth set-based row-second
+    posture.task_activation_weights.left_position_norm: 1.0
+    posture.task_activation_weights.right_position_norm: 1.0
     # Whole-body nominal trajectory (robot_nominal): SQP starting from the validated plan.
     posture.nominal.equality_tolerance: 0.02  # per equality row: metres / radians; set-based limits unchanged
     posture.nominal.knot_dt: 0.25  # knot spacing [s] (capped by max_knots)

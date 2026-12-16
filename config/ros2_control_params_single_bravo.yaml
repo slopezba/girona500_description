@@ -357,7 +357,13 @@
     posture.nominal.hold_band_ladder: [0.01, 0.03]
     posture.nominal.ip_seeds: 3
     posture.nominal.global_fallback: true
-    posture.nominal.equality_tolerance: 0.02  # per equality row: metres / radians; set-based limits unchanged
+    posture.nominal.equality_tolerance: 0.02  # default per equality row [m or rad]
+    posture.nominal.equality_convergence_rate: 1.0  # fallback rate [1/s] for zero or unavailable task gain
+    posture.nominal.relative_tolerance: 0.001  # relative reduction in each SQP stage
+    posture.nominal.patience: 2  # consecutive accepted small reductions needed to converge
+    posture.nominal.equality_bands.stabilize: [0.02, 0.02]  # steady-state roll and pitch [rad]
+    posture.nominal.equality_bands.base_pose: [0.02, 0.02, 0.02, 0.02]  # base XYZ [m] and yaw [rad]
+    posture.nominal.equality_bands.left_pose: 0.02  # tool position [m] and rotation [rad]
     posture.nominal.knot_dt: 0.25  # knot spacing [s] (capped by max_knots)
     posture.nominal.max_knots: 60.0
     posture.nominal.velocity_fraction: 0.8  # share of velocity_limits usable by the nominal

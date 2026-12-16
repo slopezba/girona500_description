@@ -418,7 +418,7 @@
     posture.activation_time_weight: 0.01  # cost per smooth set-based row-second
     posture.task_activation_weights.left_position_norm: 1.0
     posture.task_activation_weights.right_position_norm: 1.0
-    # Whole-body nominal trajectory (robot_nominal): SQP starting from the validated plan.
+    # Whole-body direct transcription with a layered self-motion graph seed.
     posture.nominal.activation_tie_tolerance: 0.01  # smooth stage-1 activation, row-seconds
     posture.nominal.iterations: 30.0  # cap on SQP iterations per seed
     posture.prevention_exclude: [Facing_roll]
@@ -432,7 +432,15 @@
     posture.task_prevention_weights.left_pose_limits: 1.0
     posture.task_prevention_weights.right_pose_limits: 1.0
     posture.task_prevention_weights.Facing_max_distance: 1.0
-    posture.nominal.activation_margin: 1.0  # fraction of activation-to-release width (1.0 targets release)
+    posture.nominal.smooth_weight: 1.0
+    posture.nominal.soft_task_weight: 50.0
+    posture.nominal.path_band_fraction: 0.25
+    posture.nominal.hold_band: 0.01  # metres for position holds, radians for orientation holds
+    # Relax the whole path band first, then the whole hold band.
+    posture.nominal.band_ladder: [0.25, 0.5, 1.0]
+    posture.nominal.hold_band_ladder: [0.01, 0.03]
+    posture.nominal.ip_seeds: 3
+    posture.nominal.global_fallback: true
     posture.nominal.equality_tolerance: 0.02  # per equality row: metres / radians; set-based limits unchanged
     posture.nominal.knot_dt: 0.25  # knot spacing [s] (capped by max_knots)
     posture.nominal.max_knots: 60.0
